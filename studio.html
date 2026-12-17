@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Studio | Vannessa Nyang’or</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ededf0">
+  <link rel="stylesheet" href="styles.css?v=6">
+</head>
+<body data-page="studio">
+  <header id="site-nav"></header>
+
+  <main class="shell studio-page">
+    <header class="studio-head">
+      <h1>Add and edit projects.</h1>
+      <p>Changes stay in this browser until you publish. Publish writes <code>site-config.js</code> (and any new cover images) to your GitHub repo, and the live site updates in about a minute.</p>
+    </header>
+
+    <div class="studio">
+      <section class="panel">
+        <h2>Projects</h2>
+        <div class="plist" id="plist"></div>
+        <div class="toolbar"><button class="btn small primary" id="add" type="button">+ New project</button></div>
+        <div class="status-line" id="draft-status"></div>
+      </section>
+
+      <section class="panel">
+        <h2 id="form-title">Edit project</h2>
+        <form class="form" id="form" autocomplete="off">
+          <label>Title<input name="title" required></label>
+          <label>ID <span class="hint">lowercase-with-dashes, used in the link</span><input name="id" required pattern="[a-z0-9-]+"></label>
+          <label>Category<select name="category" id="cat"></select></label>
+          <label>Context <span class="hint">short label, e.g. Field service</span><input name="context"></label>
+          <label>Year<input name="year" type="number" min="2000" max="2100"></label>
+          <label>Status<input name="status" placeholder="Live demo, Prototype, In use…"></label>
+          <label class="full">Role<input name="role"></label>
+          <label class="full">One-line summary<textarea name="summary" rows="2"></textarea></label>
+          <fieldset>
+            <legend>Headline number</legend>
+            <div class="form" style="grid-template-columns:1fr 1fr 1fr">
+              <label>From <span class="hint">optional</span><input name="m_from" placeholder="2.9 s"></label>
+              <label>To / value<input name="m_value" placeholder="178/178"></label>
+              <label>Label<input name="m_label" placeholder="SOP checks passed"></label>
+            </div>
+          </fieldset>
+          <label class="full">Tools / tags <span class="hint">comma separated</span><input name="tags"></label>
+          <label>YouTube video link<input name="videoUrl" type="url" placeholder="https://youtu.be/…"></label>
+          <label>GitHub repo link<input name="repoUrl" type="url" placeholder="https://github.com/…"></label>
+          <label>Live demo link<input name="liveUrl" type="url"></label>
+          <label>Cover image <span class="hint">1600×900 PNG; blank = generated art</span>
+            <input name="cover" placeholder="project-name.png">
+            <input type="file" id="cover-file" accept="image/png,image/jpeg,image/webp">
+          </label>
+          <label class="full">The problem<textarea name="problem"></textarea></label>
+          <label class="full">How it works <span class="hint">one step per line: Title | what happens</span><textarea name="steps" rows="5"></textarea></label>
+          <label class="full">Design approach <span class="hint">one point per line</span><textarea name="approach" rows="4"></textarea></label>
+          <label class="full">Outcome<textarea name="outcome" rows="3"></textarea></label>
+          <label class="full">What this demonstrates<textarea name="demonstrates" rows="2"></textarea></label>
+          <div class="checks">
+            <label><input type="checkbox" name="featured"> Featured on home page</label>
+            <label><input type="checkbox" name="published"> Published</label>
+          </div>
+        </form>
+        <div class="toolbar">
+          <button class="btn small" type="button" id="delete">Delete project</button>
+        </div>
+      </section>
+
+      <section style="display:grid;gap:20px">
+        <div class="panel">
+          <h2>Preview</h2>
+          <div id="preview"></div>
+        </div>
+        <div class="panel">
+          <h2>Publish</h2>
+          <div class="toolbar" style="margin-top:0">
+            <button class="btn small" type="button" id="download">Download site-config.js</button>
+            <button class="btn small" type="button" id="reset">Discard changes</button>
+          </div>
+          <div class="note">To publish straight to GitHub, paste a fine-grained token with <b>Contents: read and write</b> on this repo only. It is kept in memory for this tab and sent only to api.github.com.</div>
+          <form class="form" id="gh" style="grid-template-columns:1fr 1fr" autocomplete="off">
+            <label>Owner<input name="owner" value="vannessalytics"></label>
+            <label>Repo<input name="repo" value="vannessanyangor.github.io"></label>
+            <label>Branch<input name="branch" value="main"></label>
+            <label>Token<input name="token" type="password" autocomplete="off"></label>
+          </form>
+          <div class="toolbar"><button class="btn small primary" type="button" id="publish">Publish to GitHub</button></div>
+          <div class="status-line" id="pub-status"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="site-config.js?v=6"></script>
+  <script src="site.js?v=6"></script>
+  <script>
+  (function () {
+    const P = window.Portfolio;
+    const DRAFT_KEY = "pf-studio-draft";
+    const HEADER = "/*\n  Vannessa Nyang'or Portfolio — THE ONE FILE TO EDIT\n  Written by studio.html. You can still edit this file by hand.\n  See README.md for what each project field does.\n*/\n\n";
+    const $ = (id) => document.getElementById(id);
+    const form = $("form");
+    const original = JSON.parse(JSON.stringify(window.PORTFOLIO_CONFIG));
+    let cfg = loadDraft() || JSON.parse(JSON.stringify(original));
+    let sel = 0;
+    const pendingImages = {}; // filename -> base64
+
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (raw) { $("draft-status").textContent = "Restored unpublished changes."; return JSON.parse(raw); }
+      } catch (e) {}
+      return null;
+    }
+    function saveDraft() {
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(cfg)); $("draft-status").textContent = "Draft saved in this browser."; } catch (e) {}
+    }
+
+    function blank() {
+      return { id: "new-project-" + Date.now().toString(36), title: "New project", year: new Date().getFullYear(), context: "", category: cfg.categories[0], role: "", status: "In progress", featured: false, published: false, summary: "", metric: { value: "", label: "" }, tags: [], cover: "", videoUrl: "", repoUrl: "", liveUrl: "", problem: "", steps: [], approach: [], outcome: "", demonstrates: "" };
+    }
+
+    function drawList() {
+      $("plist").innerHTML = cfg.projects.map((p, i) => `
+        <div class="row ${i === sel ? "sel" : ""} ${p.published === false ? "hidden" : ""}" data-i="${i}">
+          <div>${P.esc(p.title)}<small>${p.featured ? "★ featured · " : ""}${p.published === false ? "hidden" : P.esc(p.category)}</small></div>
+          <div class="tools">
+            <button type="button" data-act="up" title="Move up" aria-label="Move up">↑</button>
+            <button type="button" data-act="down" title="Move down" aria-label="Move down">↓</button>
+          </div>
+        </div>`).join("");
+    }
+
+    function fillForm() {
+      const p = cfg.projects[sel];
+      if (!p) return;
+      $("form-title").textContent = p.title || "Edit project";
+      $("cat").innerHTML = cfg.categories.map((c) => `<option ${c === p.category ? "selected" : ""}>${P.esc(c)}</option>`).join("");
+      const m = p.metric || {};
+      const values = {
+        title: p.title, id: p.id, context: p.context, year: p.year, status: p.status, role: p.role, summary: p.summary,
+        m_from: m.from || "", m_value: m.to || m.value || "", m_label: m.label || "",
+        tags: (p.tags || []).join(", "), videoUrl: p.videoUrl, repoUrl: p.repoUrl, liveUrl: p.liveUrl, cover: p.cover,
+        problem: p.problem, steps: (p.steps || []).map((s) => `${s.title} | ${s.text}`).join("\n"),
+        approach: (p.approach || []).join("\n"), outcome: p.outcome, demonstrates: p.demonstrates
+      };
+      Object.entries(values).forEach(([k, v]) => { if (form.elements[k]) form.elements[k].value = v == null ? "" : v; });
+      form.elements.featured.checked = !!p.featured;
+      form.elements.published.checked = p.published !== false;
+      $("cover-file").value = "";
+      drawPreview();
+    }
+
+    function readForm() {
+      const f = form.elements;
+      const p = cfg.projects[sel];
+      const lines = (s) => s.split("\n").map((x) => x.trim()).filter(Boolean);
+      p.title = f.title.value.trim();
+      p.id = f.id.value.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+      p.category = f.category.value;
+      p.context = f.context.value.trim();
+      p.year = Number(f.year.value) || "";
+      p.status = f.status.value.trim();
+      p.role = f.role.value.trim();
+      p.summary = f.summary.value.trim();
+      p.metric = f.m_from.value.trim()
+        ? { from: f.m_from.value.trim(), to: f.m_value.value.trim(), label: f.m_label.value.trim() }
+        : { value: f.m_value.value.trim(), label: f.m_label.value.trim() };
+      p.tags = f.tags.value.split(",").map((t) => t.trim()).filter(Boolean);
+      p.videoUrl = f.videoUrl.value.trim();
+      p.repoUrl = f.repoUrl.value.trim();
+      p.liveUrl = f.liveUrl.value.trim();
+      p.cover = f.cover.value.trim();
+      p.problem = f.problem.value.trim();
+      p.steps = lines(f.steps.value).map((l) => { const [t, ...rest] = l.split("|"); return { title: t.trim(), text: rest.join("|").trim() }; });
+      p.approach = lines(f.approach.value);
+      p.outcome = f.outcome.value.trim();
+      p.demonstrates = f.demonstrates.value.trim();
+      p.featured = f.featured.checked;
+      p.published = f.published.checked;
+    }
+
+    function drawPreview() {
+      const p = cfg.projects[sel];
+      // Pending uploads preview from memory; everything else renders exactly as the site will.
+      const shown = pendingImages[p.cover] ? Object.assign({}, p, { cover: `data:image/png;base64,${pendingImages[p.cover]}` }) : p;
+      $("preview").innerHTML = `
+        ${P.plateHtml(shown, sel)}
+        <div class="plate-cap" style="display:block;margin-top:22px"><h3 style="font-size:28px">${P.esc(p.title)}.<span>${P.esc((p.tags || []).slice(0, 3).join(", "))}.</span></h3><p style="color:var(--ink-2)">${P.esc(p.summary)}</p></div>
+        <div class="toolbar"><a class="btn small" href="project.html?id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener">Open published page ↗</a></div>`;
+    }
+
+    function fileText() {
+      return HEADER + "window.PORTFOLIO_CONFIG = " + JSON.stringify(cfg, null, 2) + ";\n";
+    }
+
+    function b64(text) {
+      const bytes = new TextEncoder().encode(text);
+      let bin = "";
+      bytes.forEach((b) => (bin += String.fromCharCode(b)));
+      return btoa(bin);
+    }
+
+    function setStatus(text, kind) {
+      const el = $("pub-status");
+      el.textContent = text;
+      el.className = "status-line " + (kind || "");
+    }
+
+    async function ghPut(gh, path, contentB64, message) {
+      const api = `https://api.github.com/repos/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}/contents/${encodeURIComponent(path)}`;
+      const headers = { Authorization: `Bearer ${gh.token}`, Accept: "application/vnd.github+json" };
+      let sha;
+      const head = await fetch(`${api}?ref=${encodeURIComponent(gh.branch)}`, { headers });
+      if (head.ok) sha = (await head.json()).sha;
+      else if (head.status !== 404) throw new Error(`${path}: GitHub said ${head.status}`);
+      const res = await fetch(api, { method: "PUT", headers, body: JSON.stringify({ message, content: contentB64, branch: gh.branch, sha }) });
+      if (!res.ok) throw new Error(`${path}: GitHub said ${res.status} ${(await res.json()).message || ""}`);
+    }
+
+    /* events */
+    $("plist").addEventListener("click", (e) => {
+      const row = e.target.closest(".row");
+      if (!row) return;
+      const i = Number(row.dataset.i);
+      const act = e.target.dataset.act;
+      if (act === "up" && i > 0) { [cfg.projects[i - 1], cfg.projects[i]] = [cfg.projects[i], cfg.projects[i - 1]]; sel = i - 1; saveDraft(); }
+      else if (act === "down" && i < cfg.projects.length - 1) { [cfg.projects[i + 1], cfg.projects[i]] = [cfg.projects[i], cfg.projects[i + 1]]; sel = i + 1; saveDraft(); }
+      else if (!act) sel = i;
+      drawList(); fillForm();
+    });
+
+    form.addEventListener("input", () => { readForm(); drawList(); drawPreview(); saveDraft(); });
+    form.addEventListener("submit", (e) => e.preventDefault());
+
+    $("cover-file").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const name = file.name.toLowerCase().replace(/[^a-z0-9.-]+/g, "-");
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingImages[name] = String(reader.result).split(",")[1];
+        form.elements.cover.value = name;
+        readForm(); drawPreview(); saveDraft();
+        setStatus(`${name} will be uploaded when you publish.`);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $("add").addEventListener("click", () => { cfg.projects.push(blank()); sel = cfg.projects.length - 1; drawList(); fillForm(); saveDraft(); form.elements.title.focus(); });
+
+    $("delete").addEventListener("click", () => {
+      const p = cfg.projects[sel];
+      const btn = $("delete");
+      if (btn.dataset.armed !== "1") { btn.dataset.armed = "1"; btn.textContent = `Click again to delete “${p.title}”`; setTimeout(() => { btn.dataset.armed = ""; btn.textContent = "Delete project"; }, 4000); return; }
+      cfg.projects.splice(sel, 1); sel = Math.max(0, sel - 1); btn.dataset.armed = ""; btn.textContent = "Delete project";
+      drawList(); fillForm(); saveDraft();
+    });
+
+    $("download").addEventListener("click", () => {
+      const blob = new Blob([fileText()], { type: "text/javascript" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "site-config.js"; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+
+    $("reset").addEventListener("click", () => {
+      try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+      cfg = JSON.parse(JSON.stringify(original)); sel = 0; drawList(); fillForm();
+      $("draft-status").textContent = "Back to the published version.";
+    });
+
+    $("publish").addEventListener("click", async () => {
+      const g = Object.fromEntries(new FormData($("gh")));
+      if (!g.token) { setStatus("Paste a GitHub token first.", "err"); return; }
+      const ids = cfg.projects.map((p) => p.id);
+      const dupe = ids.find((id, i) => ids.indexOf(id) !== i);
+      if (dupe) { setStatus(`Two projects share the id “${dupe}”. Make each one unique.`, "err"); return; }
+      try {
+        for (const [name, data] of Object.entries(pendingImages)) {
+          setStatus(`Uploading ${name}…`);
+          await ghPut(g, name, data, `Add cover image ${name}`);
+          delete pendingImages[name];
+        }
+        setStatus("Publishing site-config.js…");
+        await ghPut(g, "site-config.js", b64(fileText()), "Update projects from Studio");
+        try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+        setStatus("Published. GitHub Pages usually refreshes within a minute or two.", "ok");
+      } catch (err) {
+        setStatus(err.message, "err");
+      }
+    });
+
+    drawList(); fillForm();
+  })();
+  </script>
+</body>
+</html>
