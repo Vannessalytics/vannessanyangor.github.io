@@ -372,7 +372,7 @@ window.PORTFOLIO_CONFIG = {
       metric: { value: "30/31", label: "sheet columns filled from one live tender, plus all 8 bidding documents" },
       tags: ["Chrome Extension", "JavaScript", "HubSpot", "Google Sheets"],
       cover: "cover-canadabuys-publisher.png",
-      videoUrl: "",
+      videoUrl: "https://youtu.be/rKlQUhS1k5w",
       repoUrl: "https://github.com/Vannessalytics/canadabuys-procurement-publisher",
       liveUrl: "",
       problem: "Logging a tender by hand means copying the same thirty or so fields from a long CanadaBuys notice into the CRM, then again into a tracking sheet. It is slow, and small copy mistakes in closing dates or solicitation numbers cause problems later in the bid.",
