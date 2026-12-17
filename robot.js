@@ -5,49 +5,29 @@
      turn   base rotation in radians (negative turns it to its left)
      opacity
      spin   extra rotation added as you scroll through that section
-   The robot eases between the section under the middle of the screen and the next one. */
+   The robot eases between the section under the middle of the screen and the next one.
+
+   createRobotScene() is also used by the project promo videos, so they show the same robot. */
 
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-const stage = document.getElementById("stage");
-const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* ---------- the robot, its lights and camera (shared with the promo videos) ---------- */
 
-function fallback() {
-  const hero = document.querySelector(".hero-stick, .page-head, .cs-head");
-  if (hero && window.Portfolio) {
-    const flat = document.createElement("div");
-    flat.className = "flat-bot";
-    flat.innerHTML = window.Portfolio.aiSVG();
-    hero.append(flat);
-  }
-  document.documentElement.classList.add("no-webgl");
-}
+// Shell colours taken from the robots in the original project illustrations.
+export const ROBOT_COLORS = {
+  orange: 0xff6a1f,
+  yellow: 0xffc21a,
+  pink: 0xff6fbf,
+  sky: 0x3ea4ff,
+  violet: 0x8b6cff,
+  mint: 0x24d3a2
+};
 
-function supportsWebGL() {
-  try {
-    const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
-  } catch (e) {
-    return false;
-  }
-}
-
-if (!stage) {
-  // nothing to do on this page
-} else if (!supportsWebGL()) {
-  fallback();
-} else {
-  build();
-}
-
-function build() {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 700 ? 1.5 : 2));
+export function createRobotScene(renderer) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
-  stage.append(renderer.domElement);
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -66,16 +46,17 @@ function build() {
   sun.position.set(0, 5, -2);
   scene.add(key, coral, sky, sun);
 
-  /* ---------- materials ---------- */
-  const shell = new THREE.MeshPhysicalMaterial({ color: 0xf7f7fa, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08 });
-  const shellDark = new THREE.MeshPhysicalMaterial({ color: 0xd9dbe4, roughness: 0.45, clearcoat: 0.6 });
+  /* materials */
+  // Candy-coloured glossy shell over dark metal joints, like the toy robots in the original project art.
+  const shell = new THREE.MeshPhysicalMaterial({ color: ROBOT_COLORS.orange, metalness: 0.25, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.04, sheen: 0.4, sheenColor: 0xffffff });
+  const shellDark = new THREE.MeshPhysicalMaterial({ color: 0x2b2938, metalness: 0.85, roughness: 0.28, clearcoat: 0.8, clearcoatRoughness: 0.1 });
   const visorMat = new THREE.MeshPhysicalMaterial({ color: 0x0a0c1c, roughness: 0.1, metalness: 0.5, clearcoat: 1, clearcoatRoughness: 0.02 });
   const iri = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.15, iridescence: 1, iridescenceIOR: 1.7, iridescenceThicknessRange: [180, 900] });
   const glowMat = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
   const haloMat = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
 
-  /* ---------- model ---------- */
-  const bot = new THREE.Group(); // positioned per section
+  /* model */
+  const bot = new THREE.Group(); // positioned by the caller
   const model = new THREE.Group(); // centred inside bot
   model.position.y = 0.55;
   bot.add(model);
@@ -138,18 +119,66 @@ function build() {
   bulbHalo.position.y = 1.56;
   head.add(stalk, bulb, bulbHalo);
 
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.5, 0.36, 40), shellDark);
-  neck.position.y = -1.22;
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.42, 0.34, 40), shellDark);
+  neck.position.y = -1.2;
   model.add(neck);
 
-  const chest = new THREE.Mesh(new THREE.SphereGeometry(1.6, 72, 36, 0, Math.PI * 2, 0, Math.PI / 2), shell);
-  chest.scale.set(1.2, 0.9, 0.9);
-  chest.position.y = -2.9;
-  model.add(chest);
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.85, 0.6, 16, 48), shell);
+  torso.scale.set(1.15, 1, 0.8);
+  torso.position.y = -2.4;
+  model.add(torso);
+  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.07, 16, 64), shellDark);
+  belt.rotation.x = Math.PI / 2;
+  belt.scale.set(1.15, 0.8, 1);
+  belt.position.y = -3.05;
+  model.add(belt);
+
+  // Limbs hang from joint groups so poses are just joint angles.
+  const limb = (r, len, mat) => new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 10, 28), mat || shell);
+  const joint = (r) => new THREE.Mesh(new THREE.SphereGeometry(r, 32, 24), shellDark);
+  const joints = {};
+  [-1, 1].forEach((side) => {
+    const key = side < 0 ? "L" : "R";
+    const shoulder = new THREE.Group();
+    shoulder.position.set(side * 1.2, -1.72, 0);
+    shoulder.add(joint(0.33));
+    const upper = limb(0.27, 0.45);
+    upper.position.y = -0.48;
+    const elbow = new THREE.Group();
+    elbow.position.y = -0.95;
+    elbow.add(joint(0.2));
+    const fore = limb(0.25, 0.4);
+    fore.position.y = -0.42;
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.32, 32, 24), shellDark);
+    hand.scale.set(1, 1.1, 0.85);
+    hand.position.y = -0.86;
+    elbow.add(fore, hand);
+    shoulder.add(upper, elbow);
+    model.add(shoulder);
+
+    const hip = new THREE.Group();
+    hip.position.set(side * 0.5, -3.45, 0);
+    hip.add(joint(0.34));
+    const thigh = limb(0.32, 0.45);
+    thigh.position.y = -0.5;
+    const knee = new THREE.Group();
+    knee.position.y = -1.02;
+    knee.add(joint(0.23));
+    const shin = limb(0.3, 0.45);
+    shin.position.y = -0.5;
+    const foot = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.36, 10, 28), shellDark);
+    foot.rotation.x = Math.PI / 2;
+    foot.position.set(0, -1.05, 0.16);
+    knee.add(shin, foot);
+    hip.add(thigh, knee);
+    model.add(hip);
+
+    Object.assign(joints, { [`arm${key}`]: shoulder, [`elbow${key}`]: elbow, [`leg${key}`]: hip, [`knee${key}`]: knee });
+  });
 
   const core = new THREE.Group();
-  core.position.set(0, -1.98, 1.1);
-  core.rotation.x = -0.62;
+  core.position.set(0, -2.15, 0.7);
+  core.rotation.x = -0.15;
   const coreRing = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.05, 16, 64), iri);
   const coreOrb = new THREE.Mesh(new THREE.SphereGeometry(0.17, 32, 24), glowMat(0xb9a8ff));
   const coreHalo = new THREE.Mesh(new THREE.SphereGeometry(0.36, 32, 24), haloMat(0x8c7cff, 0.3));
@@ -168,21 +197,160 @@ function build() {
   });
   model.add(orbit);
 
-  /* ---------- hotspot anchors (model space) ---------- */
+  // The full body is about 7.5 units tall; scale and lift it so it fills the same space the bust did.
+  const BODY_SCALE = 0.62;
+  const BASE_Y = 1.15;
+  model.scale.setScalar(BODY_SCALE);
+  model.position.y = BASE_Y;
+
+  // Points the hotspot callouts attach to: left ear, right ear, chest core.
   const anchors = [
     { obj: head, at: new THREE.Vector3(-1.48, 0.02, 0.1) },
     { obj: head, at: new THREE.Vector3(1.48, 0.02, 0.1) },
-    { obj: model, at: new THREE.Vector3(0, -1.98, 1.15) }
+    { obj: model, at: new THREE.Vector3(0, -2.15, 0.78) }
   ];
+
+  /* Poses: joint angles at time t. Arms and legs hang down; negative x swings them forward,
+     z swings them out to the side (negative for the left limb, positive for the right). */
+  const S = Math.sin;
+  const POSES = {
+    idle: (t) => ({ armL: [S(t * 1.1) * 0.08, -0.14], armR: [-S(t * 1.1) * 0.08, 0.14], elbowL: -0.3, elbowR: -0.3, legL: [0, -0.03], legR: [0, 0.03], kneeL: 0, kneeR: 0, lift: S(t * 1.3) * 0.05, lean: 0, twist: 0 }),
+    wave: (t) => ({ armL: [0.05, -0.16], armR: [-0.15, 2.65], elbowL: -0.3, elbowR: -0.55 + S(t * 7) * 0.45, legL: [0, -0.04], legR: [0, 0.04], kneeL: 0, kneeR: 0, lift: S(t * 1.3) * 0.05, lean: 0, twist: S(t * 2) * 0.05 }),
+    point: (t) => ({ armL: [0.1, -0.18], armR: [-1.5, 0.55 + S(t * 1.5) * 0.05], elbowL: -0.35, elbowR: -0.12, legL: [0.08, -0.08], legR: [-0.12, 0.1], kneeL: 0.05, kneeR: 0, lift: S(t * 1.3) * 0.04, lean: 0.05, twist: -0.2 }),
+    walk: (t) => {
+      const w = t * 5.2;
+      return { armL: [S(w) * 0.55, -0.1], armR: [-S(w) * 0.55, 0.1], elbowL: -0.45, elbowR: -0.45, legL: [-S(w) * 0.55, 0], legR: [S(w) * 0.55, 0], kneeL: Math.max(0, S(w - 1.4)) * 0.9, kneeR: Math.max(0, -S(w - 1.4)) * 0.9, lift: Math.abs(S(w)) * 0.12, lean: 0.06, twist: S(w) * 0.08 };
+    },
+    jump: (t) => {
+      const p = (t % 1.7) / 1.7;
+      const air = Math.max(0, S(p * Math.PI * 2));
+      const crouch = Math.max(0, -S(p * Math.PI * 2));
+      return { armL: [-0.3 * air, -0.3 - 2.2 * air], armR: [-0.3 * air, 0.3 + 2.2 * air], elbowL: -0.4, elbowR: -0.4, legL: [-0.9 * crouch - 0.5 * air, -0.15], legR: [-0.9 * crouch - 0.2 * air, 0.15], kneeL: 1.5 * crouch + 0.9 * air, kneeR: 1.5 * crouch + 0.5 * air, lift: air * 0.9 - crouch * 0.35, lean: -0.1 * air, twist: 0 };
+    },
+    kick: (t) => {
+      const k = (S(t * 2.4) + 1) / 2;
+      return { armL: [-0.4, -1.2 - k * 0.3], armR: [0.5, 1.2 + k * 0.3], elbowL: -0.3, elbowR: -0.3, legL: [0.15, -0.05], legR: [-0.4 - k * 1.1, 0.15], kneeL: 0.15, kneeR: 0.9 - k * 0.85, lift: k * 0.08, lean: 0.12 + k * 0.1, twist: 0.25 };
+    },
+    think: (t) => ({ armL: [-0.55, -0.1], armR: [-1.95, 0.25], elbowL: -1.4, elbowR: -2.1 + S(t * 1.4) * 0.05, legL: [0, -0.05], legR: [0.05, 0.04], kneeL: 0, kneeR: 0.05, lift: S(t * 1.1) * 0.03, lean: -0.04, twist: 0.1 }),
+    cheer: (t) => {
+      const b = Math.abs(S(t * 3.4));
+      return { armL: [0, -2.5 - b * 0.2], armR: [0, 2.5 + b * 0.2], elbowL: -0.25, elbowR: -0.25, legL: [-0.2 * b, -0.12], legR: [-0.2 * b, 0.12], kneeL: 0.4 * b, kneeR: 0.4 * b, lift: b * 0.3, lean: 0, twist: S(t * 1.7) * 0.15 };
+    }
+  };
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const blendPose = (a, b, k) => {
+    const out = {};
+    for (const key in a) out[key] = Array.isArray(a[key]) ? a[key].map((v, i) => lerp(v, b[key][i], k)) : lerp(a[key], b[key], k);
+    return out;
+  };
+  function applyPose(p) {
+    ["L", "R"].forEach((s) => {
+      joints[`arm${s}`].rotation.set(p[`arm${s}`][0], 0, p[`arm${s}`][1]);
+      joints[`elbow${s}`].rotation.x = p[`elbow${s}`];
+      joints[`leg${s}`].rotation.set(p[`leg${s}`][0], 0, p[`leg${s}`][1]);
+      joints[`knee${s}`].rotation.x = p[`knee${s}`];
+    });
+    model.position.y = BASE_Y + p.lift * BODY_SCALE;
+    model.rotation.x = p.lean;
+    model.rotation.y = p.twist;
+  }
+
+  /* Idle life at time t (seconds), in a pose — or easing from one pose to another (mix 0..1).
+     Blinks fall at fixed times so a recorded video is repeatable. */
+  function animate(t, pose, fromPose, mix) {
+    const target = (POSES[pose] || POSES.idle)(t);
+    applyPose(fromPose && mix < 1 ? blendPose((POSES[fromPose] || POSES.idle)(t), target, mix) : target);
+    orbit.rotation.z = -0.2 + t * 0.35;
+    moons.forEach((m) => {
+      const a = t * 0.9 + m.userData.phase;
+      m.position.set(Math.cos(a) * 2.05, Math.sin(a) * 2.05, 0);
+    });
+    coreRing.rotation.z = t * 1.4;
+    const pulse = 0.85 + Math.sin(t * 3) * 0.15;
+    bulbHalo.scale.setScalar(pulse);
+    coreHalo.scale.setScalar(pulse);
+    ears.forEach((r, n) => (r.rotation.x = t * (n ? -1.6 : 1.6)));
+    const b = (t % 4.2) / 0.18;
+    eyes.scale.y = b < 1 ? (b < 0.5 ? 1 - b * 1.8 : 0.1 + (b - 0.5) * 1.8) : 1;
+  }
+
+  // Place the robot at a viewport fraction (x, y) with a scale, keeping it inside narrow screens.
+  function place(x, y, s) {
+    const viewH = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
+    const viewW = viewH * camera.aspect;
+    const fit = Math.min(1, Math.max(0.5, camera.aspect / 0.95));
+    bot.position.set((x - 0.5) * viewW, (0.5 - y) * viewH, 0);
+    bot.scale.setScalar(Math.max(0.0001, s * fit));
+  }
+
+  // Screen position in pixels of each anchor, for a canvas of width W and height H.
+  const v = new THREE.Vector3();
+  function project(W, H) {
+    return anchors.map((a) => {
+      a.obj.updateWorldMatrix(true, false);
+      v.copy(a.at).applyMatrix4(a.obj.matrixWorld).project(camera);
+      return { x: ((v.x + 1) / 2) * W, y: ((1 - v.y) / 2) * H };
+    });
+  }
+
+  // Ease the shell towards a colour (k = 1 jumps straight there).
+  const targetColor = new THREE.Color(ROBOT_COLORS.orange);
+  function setColor(color, k = 1) {
+    targetColor.set(color);
+    shell.color.lerp(targetColor, k);
+  }
+
+  return { scene, camera, bot, head, animate, place, project, setColor };
+}
+
+/* ---------- the page robot ---------- */
+
+const stage = document.getElementById("stage");
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function fallback() {
+  const hero = document.querySelector(".hero-stick, .page-head, .cs-head");
+  if (hero && window.Portfolio) {
+    const flat = document.createElement("div");
+    flat.className = "flat-bot";
+    flat.innerHTML = window.Portfolio.aiSVG();
+    hero.append(flat);
+  }
+  document.documentElement.classList.add("no-webgl");
+}
+
+function supportsWebGL() {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch (e) {
+    return false;
+  }
+}
+
+if (!stage) {
+  // nothing to do on this page
+} else if (!supportsWebGL()) {
+  fallback();
+} else {
+  build();
+}
+
+function build() {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 700 ? 1.5 : 2));
+  stage.append(renderer.domElement);
+  const robot = createRobotScene(renderer);
+  const { scene, camera, bot, head } = robot;
   const hots = [...document.querySelectorAll(".hot")];
 
-  /* ---------- section keyframes ---------- */
+  /* section keyframes */
   function readKeys() {
     const narrow = window.innerWidth < 900;
     return [...document.querySelectorAll("[data-bot]")].map((el) => {
       const spec = (narrow && el.dataset.botM) || el.dataset.bot;
       const [x, y, s, turn, op, spin] = spec.split(/\s+/).map(Number);
-      return { el, x, y, s, turn, op, spin: spin || 0 };
+      return { el, x, y, s, turn, op, spin: spin || 0, pose: el.dataset.pose || "idle", color: el.dataset.color || "orange" };
     });
   }
   let keys = readKeys();
@@ -207,11 +375,12 @@ function build() {
       k = key;
       local = 1;
     }
-    if (!k) return { x: 0.5, y: 0.5, s: 0, turn: 0, op: 0 };
-    return { x: k.x, y: k.y, s: k.s, turn: k.turn + k.spin * local, op: k.op };
+    if (!k) return { x: 0.5, y: 0.5, s: 0, turn: 0, op: 0, pose: "idle", color: "orange" };
+    return { x: k.x, y: k.y, s: k.s, turn: k.turn + k.spin * local, op: k.op, pose: k.pose, color: k.color };
   }
+  const pose = { now: "wave", from: null, at: 0 };
 
-  /* ---------- pointer ---------- */
+  /* pointer */
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
   window.addEventListener(
     "pointermove",
@@ -222,7 +391,7 @@ function build() {
     { passive: true }
   );
 
-  /* ---------- sizing ---------- */
+  /* sizing */
   let W = 1;
   let H = 1;
   function resize() {
@@ -235,10 +404,8 @@ function build() {
   window.addEventListener("resize", resize);
   resize();
 
-  /* ---------- loop ---------- */
+  /* loop */
   const clock = new THREE.Clock();
-  const v = new THREE.Vector3();
-  let nextBlink = 2.5;
 
   function frame() {
     const t = clock.getElapsedTime();
@@ -249,51 +416,24 @@ function build() {
 
     stage.style.opacity = cur.op.toFixed(3);
     if (cur.op > 0.01) {
-      const viewH = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
-      const viewW = viewH * camera.aspect;
-      const fit = Math.min(1, Math.max(0.5, camera.aspect / 0.95));
-      bot.position.set((cur.x - 0.5) * viewW, (0.5 - cur.y) * viewH, 0);
-      bot.scale.setScalar(Math.max(0.0001, cur.s * fit));
-
+      robot.place(cur.x, cur.y, cur.s);
       const hp = window.__hp || 0;
       mouse.x += (mouse.tx - mouse.x) * 0.06;
       mouse.y += (mouse.ty - mouse.y) * 0.06;
       bot.rotation.y = cur.turn - hp * 0.75;
       head.rotation.y = mouse.x * 0.45;
       head.rotation.x = mouse.y * 0.22;
-
-      if (!reduce) {
-        model.position.y = 0.55 + Math.sin(t * 1.3) * 0.06;
-        orbit.rotation.z = -0.2 + t * 0.35;
-        moons.forEach((m) => {
-          const a = t * 0.9 + m.userData.phase;
-          m.position.set(Math.cos(a) * 2.05, Math.sin(a) * 2.05, 0);
-        });
-        coreRing.rotation.z = t * 1.4;
-        const pulse = 0.85 + Math.sin(t * 3) * 0.15;
-        bulbHalo.scale.setScalar(pulse);
-        coreHalo.scale.setScalar(pulse);
-        ears.forEach((r, n) => (r.rotation.x = t * (n ? -1.6 : 1.6)));
-        if (t > nextBlink) {
-          const b = Math.min(1, (t - nextBlink) / 0.16);
-          eyes.scale.y = b < 0.5 ? 1 - b * 1.8 : 0.1 + (b - 0.5) * 1.8;
-          if (b >= 1) {
-            eyes.scale.y = 1;
-            nextBlink = t + 2.5 + Math.random() * 3;
-          }
-        }
-      }
+      if (goal.pose !== pose.now) Object.assign(pose, { from: pose.now, now: goal.pose, at: t });
+      robot.animate(reduce ? 0 : t, pose.now, pose.from, Math.min(1, (t - pose.at) / 0.7));
+      robot.setColor(ROBOT_COLORS[goal.color] || ROBOT_COLORS.orange, 0.06);
 
       renderer.render(scene, camera);
 
       if (hots.length) {
-        anchors.forEach((a, n) => {
-          const el = hots[n];
-          if (!el) return;
-          a.obj.updateWorldMatrix(true, false);
-          v.copy(a.at).applyMatrix4(a.obj.matrixWorld).project(camera);
-          el.style.setProperty("--hx", `${((v.x + 1) / 2) * W}px`);
-          el.style.setProperty("--hy", `${((1 - v.y) / 2) * H}px`);
+        robot.project(W, H).forEach((p, n) => {
+          if (!hots[n]) return;
+          hots[n].style.setProperty("--hx", `${p.x}px`);
+          hots[n].style.setProperty("--hy", `${p.y}px`);
         });
       }
     }

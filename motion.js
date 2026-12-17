@@ -173,6 +173,59 @@
   window.addEventListener("resize", request);
   frame();
 
+  /* ---------- gallery: reveal, parallax and tilt on every picture ---------- */
+
+  let tiles = [];
+  const tileIO = new IntersectionObserver(
+    (entries) => entries.forEach((e) => e.isIntersecting && (e.target.classList.add("in"), tileIO.unobserve(e.target))),
+    { threshold: 0.15 }
+  );
+  function bindTiles() {
+    tiles = [...document.querySelectorAll(".tile")];
+    tiles.forEach((t, i) => {
+      t.style.transitionDelay = `${(i % 3) * 90}ms`;
+      if (reduce) t.classList.add("in");
+      else tileIO.observe(t);
+      const img = t.querySelector(".tile-img");
+      if (!fine || !img || img.dataset.bound) return;
+      img.dataset.bound = "1";
+      img.addEventListener("pointermove", (e) => {
+        const r = img.getBoundingClientRect();
+        img.style.setProperty("--ty", `${(((e.clientX - r.left) / r.width - 0.5) * 10).toFixed(2)}deg`);
+        img.style.setProperty("--tx", `${(-((e.clientY - r.top) / r.height - 0.5) * 8).toFixed(2)}deg`);
+      });
+      img.addEventListener("pointerleave", () => {
+        img.style.setProperty("--tx", "0deg");
+        img.style.setProperty("--ty", "0deg");
+      });
+    });
+  }
+  function parallaxTiles() {
+    const vh = window.innerHeight;
+    tiles.forEach((t) => {
+      const r = t.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) return;
+      const k = (r.top + r.height / 2 - vh / 2) / vh;
+      t.style.setProperty("--par", `${(k * -36).toFixed(1)}px`);
+    });
+  }
+  bindTiles();
+  document.addEventListener("rows:drawn", bindTiles);
+  window.addEventListener("scroll", () => requestAnimationFrame(parallaxTiles), { passive: true });
+  parallaxTiles();
+
+  /* ---------- a soft glow that follows the pointer across the dark sections ---------- */
+
+  if (fine) {
+    document.querySelectorAll(".proof, .band, .contact, .walk").forEach((el) =>
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--gx", `${e.clientX - r.left}px`);
+        el.style.setProperty("--gy", `${el.classList.contains("band") ? e.clientY : e.clientY - r.top}px`);
+      })
+    );
+  }
+
   /* ---------- Plate / Gauge ---------- */
 
   const work = document.getElementById("work");

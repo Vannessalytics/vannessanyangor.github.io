@@ -160,18 +160,47 @@
   function renderNav() {
     const host = document.getElementById("site-nav");
     if (!host) return;
+    const home = page === "home" ? "" : "index.html";
     const links = [
-      ["Work", page === "home" ? "#work" : "index.html#work", ""],
-      ["Index", "projects.html", "projects"],
-      ["About", "about.html", "about"]
+      ["Work", `${home}#work`, "", ""],
+      ["Proof", `${home}#proof`, "", "wide"],
+      ["Experience", `${home}#experience`, "", "wide"],
+      ["All projects", "projects.html", "projects", ""],
+      ["About", "about.html", "about", "wide"]
     ];
     host.className = "nav";
     host.innerHTML = `
-      <a class="brand" href="index.html" aria-label="${esc(config.name)}, home">${esc(config.name || "Vannessa Nyang’or")}</a>
+      <a class="brand" href="index.html" aria-label="${esc(config.name)}, home"><i class="brand-dot" aria-hidden="true"></i>${esc(config.name || "Vannessa Nyang’or")}</a>
       <nav class="nav-links" aria-label="Main">
-        ${links.map(([label, href, key]) => `<a href="${href}"${key && key === page ? ' aria-current="page"' : ""}>${label}</a>`).join("")}
-        <a class="nav-pill" href="mailto:${esc((config.contact || {}).email)}">Email</a>
+        ${links.map(([label, href, key, cls]) => `<a class="${cls}" href="${href}"${key && key === page ? ' aria-current="page"' : ""}>${label}</a>`).join("")}
+        <a class="nav-pill ghost" href="${esc(config.resumeFile || "#")}" download>Résumé</a>
+        <a class="nav-pill" href="mailto:${esc((config.contact || {}).email)}">Email me</a>
       </nav>`;
+  }
+
+  // A small index down the right edge of the home page: one dot per section, the current one lit.
+  function renderRail() {
+    const sections = [...document.querySelectorAll("[data-rail]")];
+    if (sections.length < 3) return;
+    const rail = document.createElement("nav");
+    rail.className = "rail";
+    rail.setAttribute("aria-label", "Sections on this page");
+    rail.innerHTML = sections
+      .map((s) => `<a href="#${s.id}" data-for="${s.id}"><span>${esc(s.dataset.rail)}</span><i></i></a>`)
+      .join("");
+    document.body.append(rail);
+    const links = [...rail.querySelectorAll("a")];
+    const update = () => {
+      const mid = window.innerHeight * 0.45;
+      let current = sections[0];
+      sections.forEach((s) => {
+        if (s.getBoundingClientRect().top <= mid) current = s;
+      });
+      links.forEach((a) => a.classList.toggle("on", a.dataset.for === current.id));
+      rail.classList.toggle("dark", !!current.closest(".band, .contact"));
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    update();
   }
 
   function renderFooter() {
@@ -181,6 +210,9 @@
     host.className = "contact";
     host.id = "contact";
     host.setAttribute("data-bot", "0.5 0.42 0.8 0 0.38");
+    host.setAttribute("data-pose", "cheer");
+    host.setAttribute("data-rail", "Contact");
+    host.setAttribute("data-color", "violet");
     host.innerHTML = `
       <div class="contact-inner">
         <p class="contact-note">Open to operations and systems roles. I reply within one working day.</p>
@@ -198,6 +230,24 @@
         <nav aria-label="Footer"><a href="projects.html">Index</a><a href="about.html">About</a><a href="studio.html">Studio</a></nav>
         <span>© ${new Date().getFullYear()} ${esc(config.name || "")}</span>
       </div>`;
+  }
+
+  // Gallery tile: the project's picture with its name set large underneath, so it's clear where it goes.
+  // Sizes follow a repeating editorial rhythm (wide, narrow, then three across) instead of a uniform grid.
+  const RHYTHM = ["w7", "w5", "w5", "w7", "w4", "w4", "w4"];
+  function tileHtml(p, n) {
+    const index = projects.indexOf(p);
+    const m = p.metric || {};
+    const value = m.from ? `${m.from} → ${m.to}` : m.value || "";
+    return `
+      <a class="tile ${RHYTHM[n % RHYTHM.length]}" href="${projectUrl(p)}" style="--accent:${accent(index)}">
+        <div class="tile-img">${coverHtml(p, index)}<span class="tile-go">Open case study</span></div>
+        <div class="tile-cap">
+          <span class="tile-meta">${esc(p.category)} · ${esc(p.year)}</span>
+          <h3>${esc(p.title)}.</h3>
+          ${value ? `<p class="tile-k"><b>${esc(value)}</b> ${esc(m.label || "")}</p>` : ""}
+        </div>
+      </a>`;
   }
 
   function rowHtml(p) {
@@ -266,7 +316,7 @@
     }
 
     const rows = document.getElementById("rows");
-    if (rows) rows.innerHTML = others.map(rowHtml).join("");
+    if (rows) rows.innerHTML = others.map(tileHtml).join("");
     const count = document.getElementById("index-count");
     if (count) count.textContent = projects.length;
   }
@@ -298,7 +348,7 @@
         if (!q) return true;
         return [p.title, p.summary, p.context, p.category, ...(p.tags || [])].join(" ").toLowerCase().includes(q);
       });
-      list.innerHTML = shown.map(rowHtml).join("");
+      list.innerHTML = shown.map(tileHtml).join("");
       document.getElementById("empty").hidden = shown.length > 0;
       document.dispatchEvent(new CustomEvent("rows:drawn"));
     }
@@ -352,7 +402,7 @@
         : `<span class="pill muted" title="Not published yet">${label} soon</span>`;
 
     host.innerHTML = `
-      <header class="cs-head" data-bot="0.8 0.5 0.62 0.5 1 -0.8" data-bot-m="0.8 0.8 0.42 0.4 1">
+      <header class="cs-head" data-pose="think" data-color="sky" data-bot="0.8 0.5 0.62 0.5 1 -0.8" data-bot-m="0.8 0.8 0.42 0.4 1">
         <div class="cs-mark">${wordmark(p.title.split(" ")[0].toUpperCase(), "cs-word")}</div>
         <div class="cs-title">
           <a class="back" href="projects.html">Index</a>
@@ -388,7 +438,7 @@
           <div class="video">${video}</div>
         </div>
       </section>
-      <div class="cs-body tail" data-bot="0.78 0.6 0.5 -0.6 1 1.2" data-bot-m="0.5 0.5 0 0 0">
+      <div class="cs-body tail" data-pose="kick" data-color="orange" data-bot="0.78 0.6 0.5 -0.6 1 1.2" data-bot-m="0.5 0.5 0 0 0">
         <div class="cs-text">
           <section class="cs-sec"><h2>Decisions that mattered</h2><ul class="ticks">${(p.approach || []).map((a) => `<li>${esc(a)}</li>`).join("")}</ul></section>
           <section class="cs-sec"><h2>Where it landed</h2><p class="big">${esc(p.outcome)}</p></section>
@@ -420,4 +470,5 @@
   if (page === "project") renderCase();
   if (page === "about") renderAbout();
   renderFooter();
+  if (page === "home") renderRail();
 })();
