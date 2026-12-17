@@ -215,8 +215,8 @@
     host.setAttribute("data-color", "violet");
     host.innerHTML = `
       <div class="contact-inner">
-        <p class="contact-note">Open to operations and systems roles. I reply within one working day.</p>
-        <h2 class="lightup">Ready to make complex work run clearly? Let’s build better systems.</h2>
+        <p class="contact-note">Open to operations, scheduling and business-systems roles · reply within one working day</p>
+        <h2 class="lightup jump">If your operation runs on inboxes, spreadsheets and memory, let’s talk about what it could run on instead.</h2>
         <div class="contact-actions">
           <a class="pill light" href="mailto:${esc(c.email)}">Email ${esc(c.email)}</a>
           ${c.linkedinUrl ? `<a class="pill ghost" href="${esc(c.linkedinUrl)}" target="_blank" rel="noopener">LinkedIn</a>` : ""}
