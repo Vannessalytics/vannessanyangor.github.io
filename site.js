@@ -109,6 +109,14 @@
   }
 
   function coverHtml(p, index) {
+    // Keep the picture and let the film fade in over it on hover (used where the original artwork stays).
+    if (p.coverVideo && p.coverVideoOnHover && p.cover) {
+      return `<img src="${esc(p.cover)}" alt="" loading="lazy"><video class="hover-film" src="${esc(p.coverVideo)}" muted loop playsinline preload="none" aria-hidden="true"></video>`;
+    }
+    // A short looping film, muted, with the still picture shown until it starts.
+    if (p.coverVideo) {
+      return `<video src="${esc(p.coverVideo)}" poster="${esc(p.cover || "")}" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>`;
+    }
     if (p.cover) {
       return `<img src="${esc(p.cover)}" alt="" loading="lazy" onerror="this.replaceWith(document.createRange().createContextualFragment(window.__coverFallback(${index})))">`;
     }

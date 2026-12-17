@@ -209,8 +209,32 @@
       t.style.setProperty("--par", `${(k * -36).toFixed(1)}px`);
     });
   }
+  // Films added by script only autoplay once they are muted in code, not just by attribute.
+  function startFilms() {
+    document.querySelectorAll("video[autoplay]").forEach((v) => {
+      v.muted = true;
+      if (v.paused) v.play().catch(() => {});
+    });
+  }
   bindTiles();
-  document.addEventListener("rows:drawn", bindTiles);
+  startFilms();
+  document.addEventListener("rows:drawn", () => {
+    bindTiles();
+    startFilms();
+  });
+
+  // Films over original artwork play only while pointed at.
+  document.addEventListener("pointerover", (e) => {
+    const host = e.target.closest && e.target.closest(".tile, .cs-plate, .plate-item");
+    const film = host && host.querySelector("video.hover-film");
+    if (film && film.paused) film.play().catch(() => {});
+  });
+  document.addEventListener("pointerout", (e) => {
+    const host = e.target.closest && e.target.closest(".tile, .cs-plate, .plate-item");
+    if (!host || host.contains(e.relatedTarget)) return;
+    const film = host.querySelector("video.hover-film");
+    if (film) film.pause();
+  });
   window.addEventListener("scroll", () => requestAnimationFrame(parallaxTiles), { passive: true });
   parallaxTiles();
 
