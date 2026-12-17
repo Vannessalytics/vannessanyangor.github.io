@@ -38,54 +38,6 @@
     lit.push({ el, words: [...el.querySelectorAll(".sw")] });
   });
 
-  /* ---------- headlines: letters rise into place, raised off the page ---------- */
-
-  const jumpIO = new IntersectionObserver(
-    (entries) => entries.forEach((e) => e.isIntersecting && (e.target.classList.add("in"), jumpIO.unobserve(e.target))),
-    { threshold: 0.3 }
-  );
-  document.querySelectorAll(".jump").forEach((el) => {
-    if (el.classList.contains("lightup")) return; // the contact line lights word by word instead
-    let i = 0;
-    const walk = (node) => {
-      [...node.childNodes].forEach((child) => {
-        if (child.nodeType === Node.TEXT_NODE) {
-          const frag = document.createDocumentFragment();
-          child.textContent.split(/(\s+)/).forEach((word) => {
-            if (!word) return;
-            if (/^\s+$/.test(word)) return frag.append(" ");
-            const w = Object.assign(document.createElement("span"), { className: "wd" });
-            w.style.whiteSpace = "nowrap";
-            [...word].forEach((c) => {
-              const s = Object.assign(document.createElement("span"), { className: "ch", textContent: c });
-              s.style.setProperty("--i", i++);
-              w.append(s);
-            });
-            frag.append(w);
-          });
-          child.replaceWith(frag);
-        } else if (child.nodeType === Node.ELEMENT_NODE && child.tagName !== "BR") walk(child);
-      });
-    };
-    walk(el);
-    if (reduce) el.classList.add("in");
-    else jumpIO.observe(el);
-  });
-
-  const heroTitle = document.querySelector(".hero-copy h1");
-  if (heroTitle && fine && !reduce) {
-    heroTitle.style.transformStyle = "preserve-3d";
-    window.addEventListener(
-      "pointermove",
-      (e) => {
-        const x = e.clientX / window.innerWidth - 0.5;
-        const y = e.clientY / window.innerHeight - 0.5;
-        heroTitle.style.transform = `perspective(900px) rotateY(${(x * 10).toFixed(2)}deg) rotateX(${(-y * 8).toFixed(2)}deg)`;
-      },
-      { passive: true }
-    );
-  }
-
   /* ---------- pieces that react to scroll ---------- */
 
   const hero = document.getElementById("hero");
