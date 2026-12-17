@@ -407,7 +407,7 @@ window.PORTFOLIO_CONFIG = {
       cover: "project-real-estate.png",
       coverVideo: "clip-real-estate.mp4",
       coverVideoOnHover: true,
-      videoUrl: "",
+      videoUrl: "https://youtu.be/awi3YnzYtcM",
       repoUrl: "https://github.com/Vannessalytics/real-estate-publisher",
       liveUrl: "",
       problem: "Publishing the same property listing across multiple platforms can require repeated copying, reformatting, and validation. The project was designed to turn a source listing into a structured record that could be reviewed once and reused across a publishing workflow.",
