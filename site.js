@@ -283,16 +283,34 @@
     const heroMark = document.getElementById("hero-mark");
     if (heroMark) heroMark.innerHTML = wordmark("VANNESSA");
 
-    // A gliding row of the projects that have artwork; the row is drawn twice so the loop is seamless.
+    // A gliding row of every project, each card opening its own page; the row is drawn twice so the loop is seamless.
     const track = document.getElementById("art-track");
     if (track) {
-      const art = projects.filter((p) => /^art-/.test(p.cover || ""));
-      const card = (p, copy) => `
-        <a class="art-card" href="${projectUrl(p)}"${copy ? ' tabindex="-1" aria-hidden="true"' : ""}>
-          <img src="${esc(p.cover)}" alt="" loading="lazy">
+      const art = projects.filter((p) => p.cover);
+      // Each picture drifts on its own delay so the row ripples; projects with a robot film play it instead.
+      const card = (p, copy, n) => `
+        <a class="art-card" href="${projectUrl(p)}" aria-label="${esc(p.title)}" style="--d:${(-n * 1.7).toFixed(1)}s"${copy ? ' tabindex="-1" aria-hidden="true"' : ""}>
+          <span class="art-card-img">${
+            p.coverVideo
+              ? `<video src="${esc(p.coverVideo)}" poster="${esc(p.cover)}" autoplay muted loop playsinline preload="metadata"></video>`
+              : `<img src="${esc(p.cover)}" alt="" loading="lazy">`
+          }</span>
           <span class="art-card-t">${esc(p.title)}<small>${esc(p.category)}</small></span>
         </a>`;
-      track.innerHTML = art.map((p) => card(p, false)).join("") + art.map((p) => card(p, true)).join("");
+      track.innerHTML = art.map((p, n) => card(p, false, n)).join("") + art.map((p, n) => card(p, true, n)).join("");
+
+      // A light 3D tilt toward the pointer while it's over a card.
+      track.addEventListener("pointermove", (e) => {
+        const c = e.target.closest(".art-card");
+        if (!c) return;
+        const r = c.getBoundingClientRect();
+        c.style.setProperty("--tx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+        c.style.setProperty("--ty", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+      });
+      track.addEventListener("pointerout", (e) => {
+        const c = e.target.closest(".art-card");
+        if (c && !c.contains(e.relatedTarget)) { c.style.removeProperty("--tx"); c.style.removeProperty("--ty"); }
+      });
     }
 
     // Story plates: three real builds shown beside the statements.
@@ -334,6 +352,8 @@
       const total = document.getElementById("w-total");
       if (total) total.textContent = pad(featured.length);
     }
+
+    document.querySelectorAll("[data-all-count]").forEach((el) => (el.textContent = `See all ${projects.length} projects`));
 
     const rows = document.getElementById("rows");
     if (rows) rows.innerHTML = others.map(tileHtml).join("");

@@ -659,3 +659,27 @@ video.hover-film { opacity: 0; transition: opacity 0.5s ease; object-fit: cover;
 /* A small "Video" tag on tiles that have a walkthrough. */
 .tile-video { position: absolute; top: 14px; left: 14px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px 5px 9px; border-radius: 999px; background: rgba(251, 244, 234, 0.92); color: var(--ink); font-size: 12px; font-weight: 600; box-shadow: 0 6px 16px -8px rgba(60, 30, 0, 0.5); }
 .tile-video::before { content: ""; width: 0; height: 0; border-left: 7px solid var(--lacquer); border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; }
+
+/* "See all projects" next to the art strip and under Selected work. */
+.art-strip-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 var(--gut) 18px; }
+.art-strip-head .art-strip-label { margin: 0; }
+.work-more { display: flex; justify-content: center; padding: 6vh var(--gut) 2vh; }
+
+/* Art strip, animated: each robot drifts and breathes on its own delay; the card tilts toward the pointer;
+   the project title appears on hover or keyboard focus (always shown on touch screens). */
+.art-strip .art-track { perspective: 1200px; }
+.art-card { transform: perspective(900px) rotateY(calc(var(--tx, 0) * 14deg)) rotateX(calc(var(--ty, 0) * -10deg)) translateY(var(--lift, 0px)); transition: transform 0.4s var(--ease), box-shadow 0.35s var(--ease); }
+.art-card:hover, .art-card:focus-visible { --lift: -8px; transform: perspective(900px) rotateY(calc(var(--tx, 0) * 14deg)) rotateX(calc(var(--ty, 0) * -10deg)) translateY(-8px); }
+.art-card-img { position: absolute; inset: 0; overflow: hidden; }
+.art-card-img img, .art-card-img video { width: 100%; height: 100%; object-fit: cover; display: block; animation: robotdrift 9s ease-in-out infinite alternate; animation-delay: var(--d, 0s); transform-origin: 50% 60%; }
+@keyframes robotdrift {
+  0% { transform: scale(1.04) translate(-1.2%, 0.6%) rotate(-0.4deg); }
+  50% { transform: scale(1.1) translate(0.6%, -1.4%) rotate(0.3deg); }
+  100% { transform: scale(1.06) translate(1.4%, 0.4%) rotate(-0.2deg); }
+}
+.art-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgba(255, 240, 210, 0.28) 50%, transparent 65%); background-size: 250% 100%; background-position: 120% 0; transition: background-position 0.9s var(--ease); }
+.art-card:hover::after { background-position: -20% 0; }
+.art-card .art-card-t { opacity: 0; transform: translateY(10px); transition: opacity 0.3s, transform 0.35s var(--ease); }
+.art-card:hover .art-card-t, .art-card:focus-visible .art-card-t { opacity: 1; transform: none; }
+@media (hover: none) { .art-card .art-card-t { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .art-card-img img, .art-card-img video { animation: none; } }
