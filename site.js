@@ -217,7 +217,7 @@
     const c = config.contact || {};
     host.className = "contact";
     host.id = "contact";
-    host.setAttribute("data-bot", "0.5 0.42 0.8 0 0.38");
+    host.setAttribute("data-bot", "0.5 0.66 0.8 0 0.38");
     host.setAttribute("data-pose", "cheer");
     host.setAttribute("data-rail", "Contact");
     host.setAttribute("data-color", "violet");
@@ -249,7 +249,7 @@
     const value = m.from ? `${m.from} → ${m.to}` : m.value || "";
     return `
       <a class="tile ${RHYTHM[n % RHYTHM.length]}" href="${projectUrl(p)}" style="--accent:${accent(index)}">
-        <div class="tile-img">${coverHtml(p, index)}<span class="tile-go">Open case study</span></div>
+        <div class="tile-img">${coverHtml(p, index)}${p.videoUrl ? '<span class="tile-video">Video</span>' : ""}<span class="tile-go">Open case study</span></div>
         <div class="tile-cap">
           <span class="tile-meta">${esc(p.category)} · ${esc(p.year)}</span>
           <h3>${esc(p.title)}.</h3>
@@ -433,7 +433,7 @@
       <header class="cs-head" data-pose="think" data-color="sky" data-bot="0.8 0.5 0.62 0.5 1 -0.8" data-bot-m="0.8 0.8 0.42 0.4 1">
         <div class="cs-mark">${wordmark(p.title.split(" ")[0].toUpperCase(), "cs-word")}</div>
         <div class="cs-title">
-          <a class="back" href="projects.html">Index</a>
+          <a class="back" href="projects.html">All projects</a>
           <h1>${esc(p.title)}.<span>${esc(materials(p, 4))}</span></h1>
           <p class="lede">${esc(p.summary)}</p>
           <div class="cs-links">
@@ -475,6 +475,7 @@
       </div>
       <nav class="pager" aria-label="More projects" data-bot="0.5 0.5 0 0 0">
         <a href="${projectUrl(prev)}"><span>Previous</span><b>${esc(prev.title)}</b></a>
+        <a class="all" href="projects.html"><span>Back to</span><b>All projects</b></a>
         <a class="next" href="${projectUrl(next)}"><span>Next</span><b>${esc(next.title)}</b></a>
       </nav>`;
   }

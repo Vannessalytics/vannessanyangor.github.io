@@ -187,7 +187,7 @@ window.PORTFOLIO_CONFIG = {
       category: "Data & quality",
       role: "Analyst and builder",
       status: "In use",
-      featured: true,
+      featured: false,
       published: true,
       summary: "An ISO-style complaint and corrective-action log built from customer satisfaction responses, with a live dashboard and action tracker.",
       metric: { from: "224", to: "100", label: "survey responses → dissatisfied cases tracked to action" },
