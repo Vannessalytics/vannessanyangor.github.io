@@ -29,6 +29,8 @@ window.PORTFOLIO_CONFIG = {
   heroImage: "",
   profileImage: "",
   resumeFile: "Vannessa-Nyangor-Resume.docx",
+  // true = repositories are private; each project shows "Request the code", which emails the address below.
+  codeOnRequest: true,
 
   contact: {
     email: "vannessa.nyangor@gmail.com",

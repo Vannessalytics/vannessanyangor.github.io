@@ -235,7 +235,7 @@
       ${wordmark("VANNESSA", "foot-mark")}
       <div class="foot-bottom">
         <span>${esc(c.location || "")}</span>
-        <nav aria-label="Footer"><a href="projects.html">Index</a><a href="about.html">About</a><a href="studio.html">Studio</a></nav>
+        <nav aria-label="Footer"><a href="projects.html">Index</a><a href="about.html">About</a></nav>
         <span>© ${new Date().getFullYear()} ${esc(config.name || "")}</span>
       </div>`;
   }
@@ -260,7 +260,7 @@
 
   function rowHtml(p) {
     const index = projects.indexOf(p);
-    const links = [p.videoUrl && "Video", p.repoUrl && "Code", p.liveUrl && "Live"].filter(Boolean).join(" + ");
+    const links = [p.videoUrl && "Video", p.repoUrl && !config.codeOnRequest && "Code", p.liveUrl && "Live"].filter(Boolean).join(" + ");
     return `
       <li>
         <a class="row" href="${projectUrl(p)}" data-i="${index}">
@@ -409,6 +409,14 @@
         ? `<a class="pill dark" href="${esc(url)}" target="_blank" rel="noopener">${label}</a>`
         : `<span class="pill muted" title="Not published yet">${label} soon</span>`;
 
+    // Code is kept private and shared on request: the button opens an email with the project named.
+    const codeLink = (q) => {
+      if (!config.codeOnRequest) return link(q.repoUrl, "Source code");
+      const subject = encodeURIComponent(`Code request: ${q.title}`);
+      const body = encodeURIComponent(`Hi Vannessa,\n\nI'd like to see the code for ${q.title}. My GitHub username is: \n\nThanks,\n`);
+      return `<a class="pill outline" href="mailto:${esc((config.contact || {}).email)}?subject=${subject}&body=${body}">Request the code</a>`;
+    };
+
     host.innerHTML = `
       <header class="cs-head" data-pose="think" data-color="sky" data-bot="0.8 0.5 0.62 0.5 1 -0.8" data-bot-m="0.8 0.8 0.42 0.4 1">
         <div class="cs-mark">${wordmark(p.title.split(" ")[0].toUpperCase(), "cs-word")}</div>
@@ -419,7 +427,7 @@
           <div class="cs-links">
             <a class="pill dark" href="#walkthrough">Watch the walkthrough</a>
             ${p.liveUrl ? link(p.liveUrl, "Live demo") : ""}
-            ${link(p.repoUrl, "Source code")}
+            ${codeLink(p)}
           </div>
         </div>
       </header>
