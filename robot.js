@@ -14,14 +14,14 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 /* ---------- the robot, its lights and camera (shared with the promo videos) ---------- */
 
-// Shell colours taken from the robots in the original project illustrations.
+// Lacquer colours taken from the robots in Vannessa's project artwork (the names are kept so pages don't change).
 export const ROBOT_COLORS = {
-  orange: 0xff6a1f,
-  yellow: 0xffc21a,
-  pink: 0xff6fbf,
-  sky: 0x3ea4ff,
-  violet: 0x8b6cff,
-  mint: 0x24d3a2
+  orange: 0xd9541a, // burnt-orange map scout
+  yellow: 0xe8a312, // mustard warehouse robot
+  pink: 0xb8141f, // red order-desk robot
+  sky: 0x1c3aa8, // cobalt scheduling robot
+  violet: 0x5a2470, // plum procurement courier
+  mint: 0x1f8f8a // turquoise workshop mechanic
 };
 
 export function createRobotScene(renderer) {
@@ -36,20 +36,24 @@ export function createRobotScene(renderer) {
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
   camera.position.set(0, 0, 10);
 
-  const key = new THREE.DirectionalLight(0xffffff, 1.4);
+  // Warm desk-lamp key light, a soft window fill and a cool rim, like the lighting in the artwork.
+  const key = new THREE.DirectionalLight(0xfff0d8, 1.7);
   key.position.set(3, 5, 6);
-  const coral = new THREE.PointLight(0xff5fa2, 40, 30);
-  coral.position.set(-5, 1.5, 3);
-  const sky = new THREE.PointLight(0x47b6ff, 40, 30);
+  const coral = new THREE.PointLight(0xffb25a, 46, 30);
+  coral.position.set(-5, 2.5, 3);
+  const sky = new THREE.PointLight(0x9cc8ff, 26, 30);
   sky.position.set(5, -1, 3);
-  const sun = new THREE.PointLight(0xffc24a, 18, 30);
+  const sun = new THREE.PointLight(0xffd28a, 22, 30);
   sun.position.set(0, 5, -2);
   scene.add(key, coral, sky, sun);
 
   /* materials */
-  // Candy-coloured glossy shell over dark metal joints, like the toy robots in the original project art.
-  const shell = new THREE.MeshPhysicalMaterial({ color: ROBOT_COLORS.orange, metalness: 0.25, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.04, sheen: 0.4, sheenColor: 0xffffff });
-  const shellDark = new THREE.MeshPhysicalMaterial({ color: 0x2b2938, metalness: 0.85, roughness: 0.28, clearcoat: 0.8, clearcoatRoughness: 0.1 });
+  // Deep lacquer over gunmetal joints with brass trim, like the toy robots in the project artwork.
+  const shell = new THREE.MeshPhysicalMaterial({ color: ROBOT_COLORS.orange, metalness: 0.05, roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.02, sheen: 0.25, sheenColor: 0xffffff });
+  const shellDark = new THREE.MeshPhysicalMaterial({ color: 0x9c98a4, metalness: 0.55, roughness: 0.26, clearcoat: 0.8, clearcoatRoughness: 0.08 });
+  const gold = new THREE.MeshPhysicalMaterial({ color: 0xeab14a, metalness: 0.55, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.05, emissive: 0x6a4200, emissiveIntensity: 0.55 });
+  const brass = new THREE.MeshPhysicalMaterial({ color: 0xf2c46a, metalness: 1, roughness: 0.16, clearcoat: 0.6, clearcoatRoughness: 0.08, emissive: 0x3a2400, emissiveIntensity: 0.35 });
+  const eyeMat = new THREE.MeshPhysicalMaterial({ color: 0x050507, metalness: 0.2, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0 });
   const visorMat = new THREE.MeshPhysicalMaterial({ color: 0x0a0c1c, roughness: 0.1, metalness: 0.5, clearcoat: 1, clearcoatRoughness: 0.02 });
   const iri = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: 0.15, iridescence: 1, iridescenceIOR: 1.7, iridescenceThicknessRange: [180, 900] });
   const glowMat = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
@@ -74,52 +78,56 @@ export function createRobotScene(renderer) {
     visorMat
   );
   visor.scale.copy(skull.scale);
-  head.add(visor);
+  visor.visible = false; // the artwork robots have their face straight on the lacquer
 
+  // Big glossy black eyes, each with a bright catch-light, as in the artwork.
   const eyes = new THREE.Group();
   head.add(eyes);
   [-1, 1].forEach((side) => {
-    const eye = new THREE.Mesh(new THREE.CapsuleGeometry(0.1, 0.16, 8, 20), glowMat(0x8ff8ff));
-    eye.position.set(side * 0.36, 0.04, 1.075);
-    eye.rotation.y = side * 0.32;
-    const halo = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.2, 8, 20), haloMat(0x41d9ff, 0.28));
-    halo.position.copy(eye.position);
-    halo.position.z -= 0.02;
-    eyes.add(eye, halo);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.25, 40, 30), eyeMat);
+    eye.scale.set(1, 1.08, 0.55);
+    eye.position.set(side * 0.42, 0.1, 1.0);
+    eye.rotation.y = side * 0.38;
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.255, 0.025, 12, 48), shellDark);
+    rim.position.copy(eye.position);
+    rim.rotation.y = eye.rotation.y;
+    rim.scale.set(1, 1.08, 1);
+    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 14), glowMat(0xffffff));
+    glint.position.set(eye.position.x + 0.08, eye.position.y + 0.1, eye.position.z + 0.12);
+    eyes.add(eye, rim, glint);
   });
 
-  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.024, 10, 40, Math.PI), glowMat(0x8ff5c9));
+  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.03, 10, 40, Math.PI), eyeMat);
   smile.rotation.z = Math.PI;
-  smile.position.set(0, -0.24, 1.06);
+  smile.position.set(0, -0.3, 1.04);
   head.add(smile);
 
+  // Brass ear discs with a gunmetal centre.
   const ears = [];
-  [
-    [-1, 0xff5fa2],
-    [1, 0x7c6cff]
-  ].forEach(([side, color]) => {
-    const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 56), shellDark);
+  [-1, 1].forEach((side) => {
+    const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.26, 56), brass);
     pod.rotation.z = Math.PI / 2;
     pod.position.set(side * 1.27, 0.02, 0);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.045, 16, 56), glowMat(color));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.05, 16, 56), brass);
     ring.rotation.y = Math.PI / 2;
-    ring.position.set(side * 1.4, 0.02, 0);
-    const ringHalo = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.12, 16, 56), haloMat(color, 0.22));
-    ringHalo.rotation.copy(ring.rotation);
-    ringHalo.position.copy(ring.position);
-    head.add(pod, ring, ringHalo);
+    ring.position.set(side * 1.41, 0.02, 0);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 48), shellDark);
+    cap.rotation.z = Math.PI / 2;
+    cap.position.set(side * 1.41, 0.02, 0);
+    head.add(pod, ring, cap);
     ears.push(ring);
   });
 
-  const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.5, 16), shellDark);
+  // Brass stalk with a lacquer ball, the same colour as the shell.
+  const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.5, 16), brass);
   stalk.position.y = 1.27;
-  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.12, 32, 24), glowMat(0xff7a59));
-  bulb.position.y = 1.56;
-  const bulbHalo = new THREE.Mesh(new THREE.SphereGeometry(0.26, 32, 24), haloMat(0xff7a59, 0.25));
-  bulbHalo.position.y = 1.56;
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 32, 24), shell);
+  bulb.position.y = 1.58;
+  const bulbHalo = new THREE.Mesh(new THREE.SphereGeometry(0.26, 32, 24), haloMat(0xffd28a, 0.12));
+  bulbHalo.position.y = 1.58;
   head.add(stalk, bulb, bulbHalo);
 
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.42, 0.34, 40), shellDark);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.42, 0.34, 40), brass);
   neck.position.y = -1.2;
   model.add(neck);
 
@@ -127,7 +135,7 @@ export function createRobotScene(renderer) {
   torso.scale.set(1.15, 1, 0.8);
   torso.position.y = -2.4;
   model.add(torso);
-  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.07, 16, 64), shellDark);
+  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.07, 16, 64), brass);
   belt.rotation.x = Math.PI / 2;
   belt.scale.set(1.15, 0.8, 1);
   belt.position.y = -3.05;
@@ -166,7 +174,7 @@ export function createRobotScene(renderer) {
     knee.add(joint(0.23));
     const shin = limb(0.3, 0.45);
     shin.position.y = -0.5;
-    const foot = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.36, 10, 28), shellDark);
+    const foot = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.36, 10, 28), brass);
     foot.rotation.x = Math.PI / 2;
     foot.position.set(0, -1.05, 0.16);
     knee.add(shin, foot);
@@ -179,13 +187,30 @@ export function createRobotScene(renderer) {
   const core = new THREE.Group();
   core.position.set(0, -2.15, 0.7);
   core.rotation.x = -0.15;
-  const coreRing = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.05, 16, 64), iri);
-  const coreOrb = new THREE.Mesh(new THREE.SphereGeometry(0.17, 32, 24), glowMat(0xb9a8ff));
-  const coreHalo = new THREE.Mesh(new THREE.SphereGeometry(0.36, 32, 24), haloMat(0x8c7cff, 0.3));
+  // Gold shield badge on the chest, as worn by the artwork robots.
+  const shieldShape = new THREE.Shape();
+  shieldShape.moveTo(0, 0.36);
+  shieldShape.quadraticCurveTo(0.18, 0.3, 0.3, 0.32);
+  shieldShape.lineTo(0.3, 0.02);
+  shieldShape.quadraticCurveTo(0.28, -0.24, 0, -0.38);
+  shieldShape.quadraticCurveTo(-0.28, -0.24, -0.3, 0.02);
+  shieldShape.lineTo(-0.3, 0.32);
+  shieldShape.quadraticCurveTo(-0.18, 0.3, 0, 0.36);
+  const coreRing = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(shieldShape, { depth: 0.06, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 4, curveSegments: 24 }),
+    gold
+  );
+  coreRing.position.z = -0.04;
+  const coreOrb = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.5, 0.02), new THREE.MeshPhysicalMaterial({ color: 0xa8742a, metalness: 1, roughness: 0.3 }));
+  coreOrb.position.z = 0.06;
+  const coreHalo = new THREE.Mesh(new THREE.SphereGeometry(0.36, 32, 24), haloMat(0xffd28a, 0.0));
   core.add(coreRing, coreOrb, coreHalo);
+  core.position.set(0.32, -2.1, 0.66);
+  core.rotation.set(-0.12, 0.3, 0);
   model.add(core);
 
   const orbit = new THREE.Group();
+  orbit.visible = false; // the artwork robots have no orbit ring
   orbit.rotation.set(1.18, 0, -0.2);
   const halo = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.022, 16, 200), iri);
   orbit.add(halo);
@@ -265,11 +290,9 @@ export function createRobotScene(renderer) {
       const a = t * 0.9 + m.userData.phase;
       m.position.set(Math.cos(a) * 2.05, Math.sin(a) * 2.05, 0);
     });
-    coreRing.rotation.z = t * 1.4;
     const pulse = 0.85 + Math.sin(t * 3) * 0.15;
     bulbHalo.scale.setScalar(pulse);
     coreHalo.scale.setScalar(pulse);
-    ears.forEach((r, n) => (r.rotation.x = t * (n ? -1.6 : 1.6)));
     const b = (t % 4.2) / 0.18;
     eyes.scale.y = b < 1 ? (b < 0.5 ? 1 - b * 1.8 : 0.1 + (b - 0.5) * 1.8) : 1;
   }

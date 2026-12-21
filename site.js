@@ -283,6 +283,18 @@
     const heroMark = document.getElementById("hero-mark");
     if (heroMark) heroMark.innerHTML = wordmark("VANNESSA");
 
+    // A gliding row of the projects that have artwork; the row is drawn twice so the loop is seamless.
+    const track = document.getElementById("art-track");
+    if (track) {
+      const art = projects.filter((p) => /^art-/.test(p.cover || ""));
+      const card = (p, copy) => `
+        <a class="art-card" href="${projectUrl(p)}"${copy ? ' tabindex="-1" aria-hidden="true"' : ""}>
+          <img src="${esc(p.cover)}" alt="" loading="lazy">
+          <span class="art-card-t">${esc(p.title)}<small>${esc(p.category)}</small></span>
+        </a>`;
+      track.innerHTML = art.map((p) => card(p, false)).join("") + art.map((p) => card(p, true)).join("");
+    }
+
     // Story plates: three real builds shown beside the statements.
     document.querySelectorAll("[data-story-plate]").forEach((el) => {
       const p = projects.find((x) => x.id === el.dataset.storyPlate) || featured[0];
