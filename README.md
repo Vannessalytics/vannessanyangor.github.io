@@ -7,7 +7,7 @@ A bright, static GitHub Pages portfolio. No framework and no build step: every p
 | File | What it is |
 | --- | --- |
 | `index.html` | Home: hero with the animated AI picture, selected work deck, numbers, stack, lab |
-| `projects.html` | The full project library with category filters and search |
+| `projects.html` | Redirects to the project list on the home page (`index.html#library`), keeping any `?cat=` filter |
 | `project.html?id=…` | One case study page, drawn from the project's entry |
 | `about.html` | About / résumé |
 | `studio.html` | Private editor for adding and editing projects (not linked in the main menu) |

@@ -169,16 +169,18 @@
     const host = document.getElementById("site-nav");
     if (!host) return;
     const home = page === "home" ? "" : "index.html";
+    // Everything lives on the home page now; About is the one other page.
     const links = [
-      ["Work", `${home}#work`, "", ""],
+      ["Projects", `${home}#picks`, "", ""],
+      ["Work", `${home}#work`, "", "wide"],
       ["Proof", `${home}#proof`, "", "wide"],
+      ["All projects", `${home}#library`, "", "mid"],
       ["Experience", `${home}#experience`, "", "wide"],
-      ["All projects", "projects.html", "projects", ""],
       ["About", "about.html", "about", "wide"]
     ];
     host.className = "nav";
     host.innerHTML = `
-      <a class="brand" href="index.html" aria-label="${esc(config.name)}, home"><i class="brand-dot" aria-hidden="true"></i>${esc(config.name || "Vannessa Nyang’or")}</a>
+      <a class="brand" href="index.html" aria-label="${esc(config.name)}, home"><img class="brand-bot" src="${page === "home" ? "robot-bright-head.png" : "robot-deep-head.png"}" alt="" width="34" height="34">${esc(config.name || "Vannessa Nyang’or")}</a>
       <nav class="nav-links" aria-label="Main">
         ${links.map(([label, href, key, cls]) => `<a class="${cls}" href="${href}"${key && key === page ? ' aria-current="page"' : ""}>${label}</a>`).join("")}
         <a class="nav-pill ghost" href="${esc(config.resumeFile || "#")}" download>Résumé</a>
@@ -235,7 +237,7 @@
       ${wordmark("VANNESSA", "foot-mark")}
       <div class="foot-bottom">
         <span>${esc(c.location || "")}</span>
-        <nav aria-label="Footer"><a href="projects.html">Index</a><a href="about.html">About</a></nav>
+        <nav aria-label="Footer"><a href="index.html#library">All projects</a><a href="about.html">About</a></nav>
         <span>© ${new Date().getFullYear()} ${esc(config.name || "")}</span>
       </div>`;
   }
@@ -282,6 +284,22 @@
 
     const heroMark = document.getElementById("hero-mark");
     if (heroMark) heroMark.innerHTML = wordmark("VANNESSA");
+
+    // Four featured builds float around the guide in the header, each one a link to its page.
+    const float = document.getElementById("hero-float");
+    if (float) {
+      float.innerHTML = featured
+        .filter((p) => p.cover)
+        .slice(0, 4)
+        .map(
+          (p, n) => `
+        <a class="float-card f${n + 1}" href="${projectUrl(p)}" style="--i:${n}">
+          <img src="${esc(p.cover)}" alt="" loading="eager">
+          <span>${esc(p.title)}</span>
+        </a>`
+        )
+        .join("");
+    }
 
     // A gliding row of every project, each card opening its own page; the row is drawn twice so the loop is seamless.
     const track = document.getElementById("art-track");
@@ -354,6 +372,10 @@
     }
 
     document.querySelectorAll("[data-all-count]").forEach((el) => (el.textContent = `See all ${projects.length} projects`));
+    document.querySelectorAll("[data-all-total]").forEach((el) => {
+      el.textContent = projects.length;
+      el.dataset.count = projects.length;
+    });
 
     const rows = document.getElementById("rows");
     if (rows) rows.innerHTML = others.map(tileHtml).join("");
@@ -364,7 +386,7 @@
   /* ---------- library ---------- */
 
   function renderLibrary() {
-    const list = document.getElementById("library");
+    const list = document.getElementById("library-list");
     const filters = document.getElementById("filters");
     const search = document.getElementById("search");
     if (!list || !filters) return;
@@ -421,7 +443,7 @@
     const id = new URLSearchParams(window.location.search).get("id");
     const i = projects.findIndex((p) => p.id === id);
     if (i === -1) {
-      host.innerHTML = `<div class="missing"><h1>That project isn’t here.</h1><p>It may have been renamed or hidden.</p><a class="pill dark" href="projects.html">Open the index</a></div>`;
+      host.innerHTML = `<div class="missing"><h1>That project isn’t here.</h1><p>It may have been renamed or hidden.</p><a class="pill dark" href="index.html#library">Open the index</a></div>`;
       return;
     }
     const p = projects[i];
@@ -453,7 +475,7 @@
       <header class="cs-head" data-pose="think" data-color="sky" data-bot="0.8 0.5 0.62 0.5 1 -0.8" data-bot-m="0.8 0.8 0.42 0.4 1">
         <div class="cs-mark">${wordmark(p.title.split(" ")[0].toUpperCase(), "cs-word")}</div>
         <div class="cs-title">
-          <a class="back" href="projects.html">All projects</a>
+          <a class="back" href="index.html#library">All projects</a>
           <h1>${esc(p.title)}.<span>${esc(materials(p, 4))}</span></h1>
           <p class="lede">${esc(p.summary)}</p>
           <div class="cs-links">
@@ -495,7 +517,7 @@
       </div>
       <nav class="pager" aria-label="More projects" data-bot="0.5 0.5 0 0 0">
         <a href="${projectUrl(prev)}"><span>Previous</span><b>${esc(prev.title)}</b></a>
-        <a class="all" href="projects.html"><span>Back to</span><b>All projects</b></a>
+        <a class="all" href="index.html#library"><span>Back to</span><b>All projects</b></a>
         <a class="next" href="${projectUrl(next)}"><span>Next</span><b>${esc(next.title)}</b></a>
       </nav>`;
   }
@@ -514,8 +536,10 @@
   window.Portfolio = { esc, coverArt, plateHtml, aiSVG, rowHtml, wordmark, getYouTubeId, projects };
 
   renderNav();
-  if (page === "home") renderHome();
-  if (page === "projects") renderLibrary();
+  if (page === "home") {
+    renderHome();
+    renderLibrary();
+  }
   if (page === "project") renderCase();
   if (page === "about") renderAbout();
   renderFooter();

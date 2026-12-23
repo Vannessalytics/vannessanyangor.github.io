@@ -54,6 +54,10 @@
   const flow = document.querySelector(".flow");
   const marks = [...document.querySelectorAll(".hero-mark, .page-mark, .cs-word")];
   const nav = document.getElementById("site-nav");
+  const navSpots = nav
+    ? [...nav.querySelectorAll('.nav-links a[href^="#"]')].map((a) => [a, document.getElementById(a.getAttribute("href").slice(1))]).filter(([, s]) => s)
+    : [];
+  let navHere = null;
   let active = -1;
   let ticking = false;
   let lastY = window.scrollY;
@@ -76,7 +80,7 @@
       const hp = pinProgress(hero);
       window.__hp = hp;
       hero.style.setProperty("--hp", hp.toFixed(3));
-      const stillHere = hero.getBoundingClientRect().bottom > vh * 0.75;
+      const stillHere = hero.getBoundingClientRect().bottom > vh * 1.02; // gone before the robot jumps away
       hots.forEach((h, n) => h.classList.toggle("on", stillHere && hp > 0.28 + n * 0.17));
     }
 
@@ -124,6 +128,19 @@
         });
         if (counter) counter.textContent = String(best + 1).padStart(2, "0");
         active = best;
+        window.__workActive = best; // the guide robot turns toward this one
+      }
+    }
+
+    // Menu: the link for the section you're reading is underlined.
+    if (navSpots.length) {
+      let here = null;
+      navSpots.forEach(([a, s]) => {
+        if (s.getBoundingClientRect().top <= vh * 0.45) here = a;
+      });
+      if (here !== navHere) {
+        navSpots.forEach(([a]) => a.classList.toggle("here", a === here));
+        navHere = here;
       }
     }
 
@@ -309,6 +326,161 @@
       },
       { passive: true }
     );
+  }
+
+  /* ---------- header: the floating project cards lean toward the pointer; the numbers count up ---------- */
+
+  if (hero && fine && !reduce) {
+    hero.addEventListener("pointermove", (e) => {
+      hero.style.setProperty("--px", ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3));
+      hero.style.setProperty("--py", ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3));
+    });
+  }
+  document.querySelectorAll("[data-count]").forEach((el) => {
+    const to = Number(el.dataset.count);
+    if (reduce || !to) return;
+    const start = performance.now() + 700;
+    const tick = (now) => {
+      const k = clamp((now - start) / 1300, 0, 1);
+      el.textContent = Math.round((1 - Math.pow(1 - k, 3)) * to);
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    el.textContent = "0";
+    requestAnimationFrame(tick);
+  });
+
+  /* ---------- the project carousel: drag it, use the arrows or the keyboard; it drifts on its own when left alone ---------- */
+
+  const scroller = document.getElementById("art-scroller");
+  const strip = document.getElementById("art-track");
+  if (scroller && strip) {
+    const half = () => strip.scrollWidth / 2;
+    let pos = 1;
+    let vel = 0; // pixels per frame, from a drag that was let go
+    let glideTo = null;
+    let drag = null;
+    let pausedUntil = 0;
+    let over = false;
+    let seen = false;
+    window.__stripDir = 0;
+
+    // The row is drawn twice, so jumping back by half its width is invisible.
+    const wrap = () => {
+      const h = half();
+      if (h <= 0) return;
+      if (pos >= h) { pos -= h; if (glideTo != null) glideTo -= h; }
+      else if (pos < 0) { pos += h; if (glideTo != null) glideTo += h; }
+    };
+    const set = () => {
+      wrap();
+      scroller.scrollLeft = pos;
+    };
+    const nudge = (dir) => {
+      window.__stripDir = dir;
+      pausedUntil = performance.now() + 4000;
+    };
+    const step = () => {
+      const card = strip.querySelector(".art-card");
+      return card ? (card.offsetWidth + 22) * 2 : 600;
+    };
+
+    scroller.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      drag = { x: e.clientX, moved: 0 };
+      vel = 0;
+      glideTo = null;
+      scroller.classList.add("dragging");
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      drag.x = e.clientX;
+      drag.moved += Math.abs(dx);
+      pos -= dx;
+      vel = -dx;
+      set();
+      if (dx) nudge(dx < 0 ? 1 : -1);
+    });
+    window.addEventListener("pointerup", () => {
+      if (!drag) return;
+      scroller.classList.remove("dragging");
+      // A real drag shouldn't also open the card it ended on.
+      if (drag.moved > 6) scroller.addEventListener("click", (e) => (e.preventDefault(), e.stopPropagation()), { capture: true, once: true });
+      drag = null;
+    });
+    scroller.addEventListener("dragstart", (e) => e.preventDefault());
+    // Native sideways scrolling (trackpads, shift + wheel, touch) keeps our position in step.
+    scroller.addEventListener("scroll", () => {
+      if (drag || glideTo != null) return;
+      const d = scroller.scrollLeft - Math.round(pos);
+      if (Math.abs(d) > 1) {
+        pos = scroller.scrollLeft;
+        nudge(d > 0 ? 1 : -1);
+        wrap();
+        if (scroller.scrollLeft !== Math.round(pos)) scroller.scrollLeft = pos;
+      }
+    }, { passive: true });
+    document.querySelectorAll(".art-arrow").forEach((b) =>
+      b.addEventListener("click", () => {
+        const dir = Number(b.dataset.dir);
+        glideTo = (glideTo != null ? glideTo : pos) + dir * step();
+        nudge(dir);
+      })
+    );
+    scroller.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      const dir = e.key === "ArrowRight" ? 1 : -1;
+      glideTo = (glideTo != null ? glideTo : pos) + (dir * step()) / 2;
+      nudge(dir);
+    });
+    scroller.addEventListener("pointerenter", () => (over = true));
+    scroller.addEventListener("pointerleave", () => (over = false));
+    new IntersectionObserver((es) => (seen = es[0].isIntersecting)).observe(scroller);
+
+    // The card nearest the middle of the row is the one the guide robot offers to open.
+    let picked = null;
+    const pick = () => {
+      const r = scroller.getBoundingClientRect();
+      const mid = r.left + r.width * 0.5;
+      let best = null;
+      let bestD = Infinity;
+      strip.querySelectorAll(".art-card").forEach((c) => {
+        const cr = c.getBoundingClientRect();
+        const d = Math.abs(cr.left + cr.width / 2 - mid);
+        if (d < bestD) { bestD = d; best = c; }
+      });
+      if (best !== picked) {
+        if (picked) picked.classList.remove("bot-pick");
+        if (best) best.classList.add("bot-pick");
+        picked = best;
+      }
+    };
+
+    let lastT = performance.now();
+    const loop = (now) => {
+      const dt = Math.min(3, (now - lastT) / 16.7);
+      lastT = now;
+      if (seen && !drag) {
+        if (glideTo != null) {
+          pos += (glideTo - pos) * (1 - Math.pow(0.84, dt));
+          if (Math.abs(glideTo - pos) < 0.5) { pos = glideTo; glideTo = null; }
+          set();
+        } else if (Math.abs(vel) > 0.2) {
+          pos += vel * dt;
+          vel *= Math.pow(0.92, dt);
+          set();
+        } else if (!reduce && !over && document.activeElement?.closest?.("#art-scroller") == null && now > pausedUntil) {
+          pos += 0.45 * dt;
+          set();
+        }
+        pick();
+      }
+      window.__stripDir *= Math.pow(0.97, dt);
+      requestAnimationFrame(loop);
+    };
+    set();
+    requestAnimationFrame(loop);
   }
 
   /* ---------- soft page changes ---------- */

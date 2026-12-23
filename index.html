@@ -8,27 +8,34 @@
   <meta property="og:title" content="Vannessa Nyang’or | Operations &amp; Systems">
   <meta property="og:description" content="Complex work. Clear systems. Operations, scheduling, workflow and automation projects.">
   <meta property="og:type" content="website">
-  <meta name="theme-color" content="#dcd5f2">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230e0f12'/%3E%3Ctext x='32' y='45' font-family='Impact,sans-serif' font-size='34' fill='white' text-anchor='middle'%3EVN%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=30">
+  <meta name="theme-color" content="#fbf4ea">
+  <link rel="icon" href="robot-bright-head.png">
+  <link rel="stylesheet" href="styles.css?v=31">
 </head>
 <body data-page="home">
-  <a class="skip" href="#work">Skip to the work</a>
+  <a class="skip" href="#picks">Skip to the projects</a>
   <header id="site-nav"></header>
   <div class="stage" id="stage" aria-hidden="true"></div>
 
   <main>
-    <section class="hero" id="hero" data-color="sky" data-rail="Intro" data-pose="wave" data-bot="0.5 0.57 0.98 0 1" data-bot-m="0.5 0.5 0.95 0 1">
+    <section class="hero" id="hero" data-rail="Intro" data-pose="wave" data-bot="0.6 0.53 0.78 -0.12 1" data-bot-m="0.5 0.8 0.42 0 1">
       <div class="hero-stick">
         <div class="hero-art" aria-hidden="true"></div>
         <div class="hero-mark" id="hero-mark"></div>
+        <div class="hero-float" id="hero-float"></div>
         <div class="hero-copy">
-          <h1>Complex work.<br>Clear systems.</h1>
-          <p>Operations and scheduling professional with 5+ years in healthcare service operations, SaaS and procurement. I run the day-to-day, then build the tools that make it run better.</p>
+          <p class="hero-kicker">Vannessa Nyang’or, operations and systems</p>
+          <h1><span class="ln"><span>Complex work.</span></span><span class="ln"><span>Clear systems.</span></span></h1>
+          <p class="hero-lede">Operations and scheduling professional with 5+ years in healthcare service operations, SaaS and procurement. I run the day-to-day, then build the tools that make it run better.</p>
           <div class="hero-cta">
-            <a class="pill violet" href="#work">See the work</a>
+            <a class="pill violet" href="#picks">See the projects</a>
             <a class="pill light" href="Vannessa-Nyangor-Resume.docx" download>Download résumé</a>
           </div>
+          <ul class="hero-proof" aria-label="In numbers">
+            <li><b data-count="16" data-all-total>16</b><span>projects, all on this page</span></li>
+            <li><b data-count="178">178</b><span>of 178 procedure checks passed</span></li>
+            <li><b data-count="86">86</b><span>tests on the scheduling rules</span></li>
+          </ul>
         </div>
         <div class="scroll-cue" aria-hidden="true"><i></i>Scroll</div>
       </div>
@@ -40,12 +47,67 @@
       <li class="hot right" data-hot="2"><b>3</b><span>Proposes the technician and date for each job</span></li>
     </ol>
 
-    <section class="art-strip" id="picks" data-rail="Projects" aria-label="Projects at a glance" data-color="pink" data-pose="point" data-bot="0.5 0.2 0.22 0 1" data-bot-m="1.2 0.5 0.3 0 0">
-      <div class="art-strip-head"><p class="art-strip-label">Pick a project</p><a class="pill outline" href="projects.html" data-all-count>See all 16 projects</a></div>
-      <div class="art-track" id="art-track"></div>
+    <section class="art-strip" id="picks" data-rail="Projects" aria-labelledby="picks-h" data-pose="pointSide" data-stunt="flip" data-bot-at=".art-strip-head" data-bot="0.095 0.55 0.28 0 1" data-bot-m="1.2 0.5 0.3 0 0">
+      <div class="art-strip-head">
+        <div class="art-strip-title">
+          <h2 id="picks-h">Every project</h2>
+          <p class="art-hint">Drag the row sideways or use the arrows, then pick a card to open it.</p>
+        </div>
+        <div class="art-tools">
+          <button class="art-arrow" type="button" data-dir="-1" aria-label="Scroll the projects left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="art-arrow" type="button" data-dir="1" aria-label="Scroll the projects right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <a class="pill outline" href="#library" data-all-count>See all 16 projects</a>
+        </div>
+      </div>
+      <div class="art-scroller" id="art-scroller" tabindex="0" aria-label="Project cards. Scroll sideways to see more.">
+        <div class="art-track" id="art-track"></div>
+      </div>
     </section>
 
-    <section class="glance" id="glance" data-color="yellow" data-rail="At a glance" data-pose="point" data-bot="0.88 0.5 0.42 -0.7 1" data-bot-m="1.2 0.5 0.3 0 0">
+    <section class="work" id="work" data-rail="Selected work" data-pose="point" data-stunt="spin" data-bot="0.07 0.86 0.26 0.45 1" data-bot-m="0.86 0.13 0.26 0.6 1">
+      <div class="work-head">
+        <h2>Selected work</h2>
+        <div class="work-tools">
+          <span class="counter" aria-live="polite"><b id="w-cur">01</b> / <span id="w-total">00</span></span>
+          <div class="toggle" role="group" aria-label="How to show each project">
+            <button type="button" data-mode="plate" aria-pressed="false">Plate</button>
+            <button type="button" data-mode="gauge" aria-pressed="true">Gauge</button>
+          </div>
+        </div>
+      </div>
+      <div class="work-grid">
+        <div class="captions" id="captions"></div>
+        <div class="plates" id="plates"></div>
+      </div>
+    </section>
+
+    <section class="proof" id="proof" data-rail="Proof" data-pose="thumbs" data-stunt="hop" data-bot-at=".proof-head" data-bot="0.44 0.5 0.22 -0.1 1" data-bot-m="1.2 0.5 0.3 0 0">
+      <div class="proof-head">
+        <h2>Numbers, not adjectives.</h2>
+        <p>Every figure comes from a real run, a test suite or a live page. Open any of them to see how it was measured.</p>
+      </div>
+      <div class="proof-grid">
+        <a class="stat" href="project.html?id=order-desk"><b>178/178</b><span>Procedure checks passed by the order-entry bot</span><em>Order Desk</em></a>
+        <a class="stat" href="project.html?id=scheduling-engine"><b>86</b><span>Automated tests on the technician scheduling rules</span><em>Scheduling Engine</em></a>
+        <a class="stat" href="project.html?id=warehouse-locator"><b>597</b><span>Stock locations mapped, back of the warehouse to the front</span><em>Warehouse Locator</em></a>
+        <a class="stat" href="project.html?id=canadabuys-publisher"><b>30/31</b><span>Sheet columns filled from one live government tender</span><em>CanadaBuys Publisher</em></a>
+      </div>
+    </section>
+
+    <section class="library" id="library" data-rail="All projects" data-pose="present" data-stunt="backflip" data-bot-at=".lib-head" data-bot="0.38 0.5 0.2 0 1" data-bot-m="1.2 0.5 0.3 0 0">
+      <div class="lib-head">
+        <h2>All projects</h2>
+        <p>Operations tools, scheduling engines, data work and documentation. Filter by kind of work, or search by name or tool.</p>
+      </div>
+      <div class="lib-tools">
+        <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
+        <input class="search" id="search" type="search" placeholder="Search by name or tool" aria-label="Search projects">
+      </div>
+      <div class="gallery" id="library-list"></div>
+      <p class="empty" id="empty" hidden>No projects match that. Try another word, or pick All.</p>
+    </section>
+
+    <section class="glance" id="glance" data-rail="At a glance" data-pose="present" data-stunt="cartwheel" data-bot="0.86 0.52 0.4 -0.3 1" data-bot-m="1.2 0.5 0.3 0 0">
       <div class="glance-inner">
         <h2>At a glance</h2>
         <dl class="facts">
@@ -64,38 +126,7 @@
       </div>
     </section>
 
-    <section class="work" id="work" data-color="sky" data-rail="Selected work" data-pose="point" data-bot="0.07 0.88 0.28 0.7 1" data-bot-m="0.86 0.13 0.26 0.6 1">
-      <div class="work-head">
-        <h2>Selected work</h2>
-        <div class="work-tools">
-          <span class="counter" aria-live="polite"><b id="w-cur">01</b> / <span id="w-total">00</span></span>
-          <div class="toggle" role="group" aria-label="How to show each project">
-            <button type="button" data-mode="plate" aria-pressed="false">Plate</button>
-            <button type="button" data-mode="gauge" aria-pressed="true">Gauge</button>
-          </div>
-        </div>
-      </div>
-      <div class="work-grid">
-        <div class="captions" id="captions"></div>
-        <div class="plates" id="plates"></div>
-      </div>
-      <div class="work-more"><a class="pill violet" href="projects.html" data-all-count>See all 16 projects</a></div>
-    </section>
-
-    <section class="proof" id="proof" data-rail="Proof" data-pose="cheer" data-bot="0.5 0.5 0.3 0 0" data-bot-m="1.2 0.5 0.3 0 0">
-      <div class="proof-head">
-        <h2>Numbers, not adjectives.</h2>
-        <p>Every figure comes from a real run, a test suite or a live page. Open any of them to see how it was measured.</p>
-      </div>
-      <div class="proof-grid">
-        <a class="stat" href="project.html?id=order-desk"><b>178/178</b><span>Procedure checks passed by the order-entry bot</span><em>Order Desk</em></a>
-        <a class="stat" href="project.html?id=scheduling-engine"><b>86</b><span>Automated tests on the technician scheduling rules</span><em>Scheduling Engine</em></a>
-        <a class="stat" href="project.html?id=warehouse-locator"><b>597</b><span>Stock locations mapped, back of the warehouse to the front</span><em>Warehouse Locator</em></a>
-        <a class="stat" href="project.html?id=canadabuys-publisher"><b>30/31</b><span>Sheet columns filled from one live government tender</span><em>CanadaBuys Publisher</em></a>
-      </div>
-    </section>
-
-    <section class="story" data-color="pink" data-pose="walk" data-bot="0.53 0.52 0.78 -0.5 1 2.4" data-bot-m="0.84 0.14 0.3 -0.4 1 2">
+    <section class="story" data-pose="walk" data-bot="0.53 0.52 0.74 -0.5 1 3.14" data-bot-m="0.84 0.14 0.3 -0.4 1 2">
       <div class="story-row">
         <p class="story-text lightup">I start with the operational problem: the email that sits too long, the booking that clashes, the part nobody can find.</p>
         <div class="story-plate" data-story-plate="support-intake"></div>
@@ -110,7 +141,7 @@
       </div>
     </section>
 
-    <section class="exp" id="experience" data-color="violet" data-rail="Experience" data-pose="think" data-bot="0.88 0.62 0.4 -0.6 1" data-bot-m="1.2 0.5 0.3 0 0">
+    <section class="exp" id="experience" data-rail="Experience" data-pose="salute" data-bot="0.85 0.62 0.36 -0.3 1" data-bot-m="1.2 0.5 0.3 0 0">
       <div class="exp-head">
         <h2>Experience</h2>
         <div class="exp-cta"><a class="pill outline" href="about.html">Full résumé</a><a class="pill violet" href="Vannessa-Nyangor-Resume.docx" download>Download</a></div>
@@ -121,17 +152,15 @@
         <li><span class="when">Feb 2021 – Oct 2024</span><div><h3>Research Analyst</h3><p class="org">Q4 Inc., Toronto</p><p>Delivered time-sensitive client research in enterprise SaaS, checked large datasets before release, and led an offshore research team.</p></div></li>
       </ol>
     </section>
-
-
   </main>
 
   <footer id="site-footer"></footer>
   <div class="peek" id="peek" aria-hidden="true"></div>
 
-  <script src="site-config.js?v=30"></script>
-  <script src="site.js?v=30"></script>
-  <script src="motion.js?v=30"></script>
+  <script src="site-config.js?v=31"></script>
+  <script src="site.js?v=31"></script>
+  <script src="motion.js?v=31"></script>
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
-  <script type="module" src="robot.js?v=30"></script>
+  <script type="module" src="robot.js?v=31"></script>
 </body>
 </html>
