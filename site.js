@@ -172,10 +172,10 @@
     // Everything lives on the home page now; About is the one other page.
     const links = [
       ["Projects", `${home}#picks`, "", ""],
-      ["Work", `${home}#work`, "", "wide"],
-      ["Proof", `${home}#proof`, "", "wide"],
+      ["Work", "work.html", "work", "wide"],
+      ["Proof", "proof.html", "proof", "wide"],
       ["All projects", `${home}#library`, "", "mid"],
-      ["Experience", `${home}#experience`, "", "wide"],
+      ["Experience", "experience.html", "experience", "wide"],
       ["About", "about.html", "about", "wide"]
     ];
     host.className = "nav";
@@ -255,6 +255,7 @@
         <div class="tile-cap">
           <span class="tile-meta">${esc(p.category)} · ${esc(p.year)}</span>
           <h3>${esc(p.title)}.</h3>
+          ${p.summary ? `<p class="tile-d">${esc(p.summary)}</p>` : ""}
           ${value ? `<p class="tile-k"><b>${esc(value)}</b> ${esc(m.label || "")}</p>` : ""}
         </div>
       </a>`;
@@ -536,7 +537,9 @@
   window.Portfolio = { esc, coverArt, plateHtml, aiSVG, rowHtml, wordmark, getYouTubeId, projects };
 
   renderNav();
-  if (page === "home") {
+  // The home page is the header and the carousel; Projects, Proof and Experience reuse the same pieces.
+  document.querySelectorAll("[data-wordmark]").forEach((el) => (el.innerHTML = wordmark(el.dataset.wordmark)));
+  if (["home", "work", "proof", "experience"].includes(page)) {
     renderHome();
     renderLibrary();
   }

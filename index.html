@@ -10,7 +10,7 @@
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#fbf4ea">
   <link rel="icon" href="robot-bright-head.png">
-  <link rel="stylesheet" href="styles.css?v=31">
+  <link rel="stylesheet" href="styles.css?v=40">
 </head>
 <body data-page="home">
   <a class="skip" href="#picks">Skip to the projects</a>
@@ -18,10 +18,11 @@
   <div class="stage" id="stage" aria-hidden="true"></div>
 
   <main>
-    <section class="hero" id="hero" data-rail="Intro" data-pose="wave" data-bot="0.6 0.53 0.78 -0.12 1" data-bot-m="0.5 0.8 0.42 0 1">
+    <section class="hero" id="hero" data-rail="Intro" data-pose="wave" data-bot="0.6 0.53 0.78 -0.12 0" data-bot-m="0.5 0.8 0.42 0 0">
       <div class="hero-stick">
         <div class="hero-art" aria-hidden="true"></div>
         <div class="hero-mark" id="hero-mark"></div>
+        <div class="hero-bot" aria-hidden="true"><div class="hb-tilt"><div class="hb-float"><img src="robot-bright.png" alt="" width="560" height="758"></div></div><i class="hb-shadow"></i></div>
         <div class="hero-float" id="hero-float"></div>
         <div class="hero-copy">
           <p class="hero-kicker">Vannessa Nyang’or, operations and systems</p>
@@ -40,19 +41,11 @@
         <div class="scroll-cue" aria-hidden="true"><i></i>Scroll</div>
       </div>
     </section>
-    <!-- Outside the hero so the callouts sit above the 3D robot, not behind it. -->
-    <ol class="hotspots" aria-label="What the systems do">
-      <li class="hot" data-hot="0"><b>1</b><span>Reads purchase orders straight from the inbox</span></li>
-      <li class="hot right" data-hot="1"><b>2</b><span>Checks every rule in the procedure, 178 of 178</span></li>
-      <li class="hot right" data-hot="2"><b>3</b><span>Proposes the technician and date for each job</span></li>
-    </ol>
 
     <section class="art-strip" id="picks" data-rail="Projects" aria-labelledby="picks-h" data-pose="pointSide" data-stunt="flip" data-bot-at=".art-strip-head" data-bot="0.095 0.55 0.28 0 1" data-bot-m="1.2 0.5 0.3 0 0">
       <div class="art-strip-head">
         <div class="art-strip-title">
-          <h2 id="picks-h">Every project</h2>
-          <p class="art-hint">Drag the row sideways or use the arrows, then pick a card to open it.</p>
-        </div>
+          <h2 id="picks-h">Every project</h2>        </div>
         <div class="art-tools">
           <button class="art-arrow" type="button" data-dir="-1" aria-label="Scroll the projects left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
           <button class="art-arrow" type="button" data-dir="1" aria-label="Scroll the projects right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -61,36 +54,6 @@
       </div>
       <div class="art-scroller" id="art-scroller" tabindex="0" aria-label="Project cards. Scroll sideways to see more.">
         <div class="art-track" id="art-track"></div>
-      </div>
-    </section>
-
-    <section class="work" id="work" data-rail="Selected work" data-pose="point" data-stunt="spin" data-bot="0.07 0.86 0.26 0.45 1" data-bot-m="0.86 0.13 0.26 0.6 1">
-      <div class="work-head">
-        <h2>Selected work</h2>
-        <div class="work-tools">
-          <span class="counter" aria-live="polite"><b id="w-cur">01</b> / <span id="w-total">00</span></span>
-          <div class="toggle" role="group" aria-label="How to show each project">
-            <button type="button" data-mode="plate" aria-pressed="false">Plate</button>
-            <button type="button" data-mode="gauge" aria-pressed="true">Gauge</button>
-          </div>
-        </div>
-      </div>
-      <div class="work-grid">
-        <div class="captions" id="captions"></div>
-        <div class="plates" id="plates"></div>
-      </div>
-    </section>
-
-    <section class="proof" id="proof" data-rail="Proof" data-pose="thumbs" data-stunt="hop" data-bot-at=".proof-head" data-bot="0.44 0.5 0.22 -0.1 1" data-bot-m="1.2 0.5 0.3 0 0">
-      <div class="proof-head">
-        <h2>Numbers, not adjectives.</h2>
-        <p>Every figure comes from a real run, a test suite or a live page. Open any of them to see how it was measured.</p>
-      </div>
-      <div class="proof-grid">
-        <a class="stat" href="project.html?id=order-desk"><b>178/178</b><span>Procedure checks passed by the order-entry bot</span><em>Order Desk</em></a>
-        <a class="stat" href="project.html?id=scheduling-engine"><b>86</b><span>Automated tests on the technician scheduling rules</span><em>Scheduling Engine</em></a>
-        <a class="stat" href="project.html?id=warehouse-locator"><b>597</b><span>Stock locations mapped, back of the warehouse to the front</span><em>Warehouse Locator</em></a>
-        <a class="stat" href="project.html?id=canadabuys-publisher"><b>30/31</b><span>Sheet columns filled from one live government tender</span><em>CanadaBuys Publisher</em></a>
       </div>
     </section>
 
@@ -106,61 +69,15 @@
       <div class="gallery" id="library-list"></div>
       <p class="empty" id="empty" hidden>No projects match that. Try another word, or pick All.</p>
     </section>
-
-    <section class="glance" id="glance" data-rail="At a glance" data-pose="present" data-stunt="cartwheel" data-bot="0.86 0.52 0.4 -0.3 1" data-bot-m="1.2 0.5 0.3 0 0">
-      <div class="glance-inner">
-        <h2>At a glance</h2>
-        <dl class="facts">
-          <div><dt>Looking for</dt><dd>Operations, scheduling and systems roles</dd></div>
-          <div><dt>Experience</dt><dd>5+ years: field service operations, enterprise SaaS, procurement</dd></div>
-          <div><dt>Day to day</dt><dd>Technician scheduling, order entry, CRM records, audits, client follow-through</dd></div>
-          <div><dt>Toolkit</dt><dd>Zoho CRM &amp; Shifts, Sage, Google Sheets &amp; Apps Script, Python, HubSpot</dd></div>
-          <div><dt>Based in</dt><dd>Burlington, Ontario (Eastern time)</dd></div>
-          <div><dt>Reply time</dt><dd>Within one working day</dd></div>
-        </dl>
-        <div class="glance-cta">
-          <a class="pill violet" href="Vannessa-Nyangor-Resume.docx" download>Download résumé</a>
-          <a class="pill dark" href="mailto:vannessa.nyangor@gmail.com">Email me</a>
-          <a class="pill outline" href="#experience">Experience</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="story" data-pose="walk" data-bot="0.53 0.52 0.74 -0.5 1 3.14" data-bot-m="0.84 0.14 0.3 -0.4 1 2">
-      <div class="story-row">
-        <p class="story-text lightup">I start with the operational problem: the email that sits too long, the booking that clashes, the part nobody can find.</p>
-        <div class="story-plate" data-story-plate="support-intake"></div>
-      </div>
-      <div class="story-row flip">
-        <p class="story-text lightup">Then I map the workflow, set the rules, and build the tool the team will actually use.</p>
-        <div class="story-plate" data-story-plate="scheduling-engine"></div>
-      </div>
-      <div class="story-row">
-        <p class="story-text lightup">Every build ships with proof: tests that pass, checks that hold, and numbers you can open and inspect.</p>
-        <div class="story-plate" data-story-plate="order-desk"></div>
-      </div>
-    </section>
-
-    <section class="exp" id="experience" data-rail="Experience" data-pose="salute" data-bot="0.85 0.62 0.36 -0.3 1" data-bot-m="1.2 0.5 0.3 0 0">
-      <div class="exp-head">
-        <h2>Experience</h2>
-        <div class="exp-cta"><a class="pill outline" href="about.html">Full résumé</a><a class="pill violet" href="Vannessa-Nyangor-Resume.docx" download>Download</a></div>
-      </div>
-      <ol class="roles">
-        <li><span class="when">Feb 2026 – now</span><div><h3>Service Support Coordinator</h3><p class="org">High Purity Water Services, Oakville</p><p>Run Ontario technician scheduling for hospital, lab and pharmaceutical clients. Audit schedules and CRM records, and carry each job from booking to invoicing.</p></div></li>
-        <li><span class="when">Jan 2025 – now</span><div><h3>Founder &amp; Owner</h3><p class="org">Northwen Group, Burlington</p><p>Coordinate clients, suppliers and public-sector buyers through procurement, and turn complex requirements into compliant RFP responses and work plans.</p></div></li>
-        <li><span class="when">Feb 2021 – Oct 2024</span><div><h3>Research Analyst</h3><p class="org">Q4 Inc., Toronto</p><p>Delivered time-sensitive client research in enterprise SaaS, checked large datasets before release, and led an offshore research team.</p></div></li>
-      </ol>
-    </section>
   </main>
 
   <footer id="site-footer"></footer>
   <div class="peek" id="peek" aria-hidden="true"></div>
 
-  <script src="site-config.js?v=31"></script>
-  <script src="site.js?v=31"></script>
-  <script src="motion.js?v=31"></script>
+  <script src="site-config.js?v=40"></script>
+  <script src="site.js?v=40"></script>
+  <script src="motion.js?v=40"></script>
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
-  <script type="module" src="robot.js?v=31"></script>
+  <script type="module" src="robot.js?v=40"></script>
 </body>
 </html>

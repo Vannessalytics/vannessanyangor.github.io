@@ -77,7 +77,8 @@
 
     // Hero: the copy and wordmark make way as the robot turns and its callouts appear one by one.
     if (hero) {
-      const hp = pinProgress(hero);
+      // The header is one screen tall now: progress is how far it has scrolled away.
+      const hp = clamp(-hero.getBoundingClientRect().top / Math.max(1, hero.offsetHeight), 0, 1);
       window.__hp = hp;
       hero.style.setProperty("--hp", hp.toFixed(3));
       const stillHere = hero.getBoundingClientRect().bottom > vh * 1.02; // gone before the robot jumps away
