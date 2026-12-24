@@ -251,7 +251,7 @@
     const value = m.from ? `${m.from} → ${m.to}` : m.value || "";
     return `
       <a class="tile ${RHYTHM[n % RHYTHM.length]}" href="${projectUrl(p)}" style="--accent:${accent(index)}">
-        <div class="tile-img">${coverHtml(p, index)}${p.videoUrl ? '<span class="tile-video">Video</span>' : ""}<span class="tile-go">Open case study</span></div>
+        <div class="tile-img">${coverHtml(p, index)}${p.videoUrl || p.walkVideo ? '<span class="tile-video">Video</span>' : ""}<span class="tile-go">Open case study</span></div>
         <div class="tile-cap">
           <span class="tile-meta">${esc(p.category)} · ${esc(p.year)}</span>
           <h3>${esc(p.title)}.</h3>
@@ -263,7 +263,7 @@
 
   function rowHtml(p) {
     const index = projects.indexOf(p);
-    const links = [p.videoUrl && "Video", p.repoUrl && !config.codeOnRequest && "Code", p.liveUrl && "Live"].filter(Boolean).join(" + ");
+    const links = [(p.videoUrl || p.walkVideo) && "Video", p.repoUrl && !config.codeOnRequest && "Code", p.liveUrl && "Live"].filter(Boolean).join(" + ");
     return `
       <li>
         <a class="row" href="${projectUrl(p)}" data-i="${index}">
@@ -454,8 +454,11 @@
     const desc = document.querySelector('meta[name="description"]');
     if (desc) desc.setAttribute("content", p.summary);
 
+    // A recorded walkthrough hosted with the site comes first; it waits on its poster until the visitor presses play.
     const videoId = getYouTubeId(p.videoUrl);
-    const video = videoId
+    const video = p.walkVideo
+      ? `<video controls playsinline preload="none" poster="${esc(p.walkPoster || p.cover || "")}" aria-label="${esc(p.title)} workflow walkthrough"><source src="${esc(p.walkVideo)}" type="video/mp4"></video>`
+      : videoId
       ? `<iframe src="https://www.youtube-nocookie.com/embed/${esc(videoId)}" title="${esc(p.title)} walkthrough" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`
       : `<div class="video-soon"><span class="play" aria-hidden="true"></span><b>The walkthrough video is being recorded.</b><span>It will play here once it’s on YouTube.</span></div>`;
 
@@ -507,6 +510,7 @@
         <div class="walk-inner">
           <h2>See it run.</h2>
           <div class="video">${video}</div>
+          ${p.walkVideo && p.walkBasis ? `<p class="walk-basis">${esc(p.walkBasis)}</p>` : ""}
         </div>
       </section>
       <div class="cs-body tail" data-pose="kick" data-color="orange" data-bot="0.78 0.6 0.5 -0.6 1 1.2" data-bot-m="0.5 0.5 0 0 0">

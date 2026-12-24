@@ -52,6 +52,9 @@ window.PORTFOLIO_CONFIG = {
   projects: [
     {
       id: "order-desk",
+      walkVideo: "order-desk-walkthrough.mp4",
+      walkPoster: "order-desk-walkthrough-poster.png",
+      walkBasis: "Recorded in the practice sandbox with made-up sample orders, not a live system.",
       title: "Order Desk Sandbox",
       year: 2026,
       context: "Email order entry",
@@ -85,6 +88,9 @@ window.PORTFOLIO_CONFIG = {
     },
     {
       id: "scheduling-engine",
+      walkVideo: "scheduling-engine-walkthrough.mp4",
+      walkPoster: "scheduling-engine-walkthrough-poster.png",
+      walkBasis: "Illustrated walkthrough of the workflow; the engine behind it passes its own local tests.",
       title: "Scheduling Engine",
       year: 2026,
       context: "Field service",
@@ -118,6 +124,9 @@ window.PORTFOLIO_CONFIG = {
     },
     {
       id: "warehouse-locator",
+      walkVideo: "warehouse-locator-walkthrough.mp4",
+      walkPoster: "warehouse-locator-walkthrough-poster.png",
+      walkBasis: "Illustrated walkthrough of the workflow, not a recording of a live system.",
       title: "Warehouse Locator",
       year: 2026,
       context: "Inventory",
@@ -151,6 +160,9 @@ window.PORTFOLIO_CONFIG = {
     },
     {
       id: "support-intake",
+      walkVideo: "support-intake-walkthrough.mp4",
+      walkPoster: "support-intake-walkthrough-poster.png",
+      walkBasis: "Illustrated walkthrough of the workflow; the code behind it passes its own local tests.",
       title: "Support Ticket Intake",
       year: 2026,
       context: "Help desk",
@@ -184,6 +196,9 @@ window.PORTFOLIO_CONFIG = {
     },
     {
       id: "capa-log",
+      walkVideo: "capa-log-walkthrough.mp4",
+      walkPoster: "capa-log-walkthrough-poster.png",
+      walkBasis: "Illustrated walkthrough of the workflow, not a recording of a live system.",
       title: "Customer Complaint CAPA Log",
       year: 2026,
       context: "Quality",
@@ -217,6 +232,9 @@ window.PORTFOLIO_CONFIG = {
     },
     {
       id: "po-intake",
+      walkVideo: "po-intake-walkthrough.mp4",
+      walkPoster: "po-intake-walkthrough-poster.png",
+      walkBasis: "Illustrated screens; the order reader and rule checks behind them pass local tests.",
       title: "Purchase Order Intake",
       year: 2026,
       context: "Order entry",
@@ -250,6 +268,9 @@ window.PORTFOLIO_CONFIG = {
     },
     {
       id: "work-order-board",
+      walkVideo: "work-order-board-walkthrough.mp4",
+      walkPoster: "work-order-board-walkthrough-poster.png",
+      walkBasis: "Recorded on the real app with sample data, using an offline test copy rather than the live CRM.",
       title: "Shop Work Order Board",
       year: 2026,
       context: "Production",
@@ -283,6 +304,9 @@ window.PORTFOLIO_CONFIG = {
     },
     {
       id: "contract-hours-audit",
+      walkVideo: "contract-hours-audit-walkthrough.mp4",
+      walkPoster: "contract-hours-audit-walkthrough-poster.png",
+      walkBasis: "Illustrated walkthrough of the workflow, not a recording of a live system.",
       title: "Contract Hours Audit",
       year: 2026,
       context: "Service contracts",
@@ -312,6 +336,9 @@ window.PORTFOLIO_CONFIG = {
     },
     {
       id: "regional-contracts",
+      walkVideo: "regional-contracts-walkthrough.mp4",
+      walkPoster: "regional-contracts-walkthrough-poster.png",
+      walkBasis: "Illustrated walkthrough of the workflow, not a recording of a live system.",
       title: "Regional Service Contract Tracker",
       year: 2026,
       context: "Service contracts",
@@ -341,6 +368,9 @@ window.PORTFOLIO_CONFIG = {
     },
     {
       id: "order-entry-sop",
+      walkVideo: "order-entry-sop-walkthrough.mp4",
+      walkPoster: "order-entry-sop-walkthrough-poster.png",
+      walkBasis: "Illustrated walkthrough of the workflow, not a recording of a live system.",
       title: "Email Order Entry SOP",
       year: 2026,
       context: "Training",
@@ -370,6 +400,9 @@ window.PORTFOLIO_CONFIG = {
     },
     {
       id: "canadabuys-publisher",
+      walkVideo: "canadabuys-hubspot-walkthrough.mp4",
+      walkPoster: "canadabuys-hubspot-walkthrough-poster.png",
+      walkBasis: "Recorded on the real extension with an archived public tender and a test CRM form.",
       title: "CanadaBuys Procurement Publisher",
       year: 2026,
       context: "Public procurement",
@@ -404,6 +437,9 @@ window.PORTFOLIO_CONFIG = {
     },
     {
       id: "real-estate-publisher",
+      walkVideo: "real-estate-publisher-walkthrough.mp4",
+      walkPoster: "real-estate-publisher-walkthrough-poster.png",
+      walkBasis: "Recorded on the real extension with a made-up listing.",
       title: "Real Estate Multi-Platform Publisher",
       year: 2025,
       context: "Real estate",
@@ -439,6 +475,9 @@ window.PORTFOLIO_CONFIG = {
     },
     {
       id: "apps-script-locator",
+      walkVideo: "apps-script-locator-walkthrough.mp4",
+      walkPoster: "apps-script-locator-walkthrough-poster.png",
+      walkBasis: "Illustrated walkthrough of the workflow, not a recording of a live system.",
       title: "Google Apps Script Locator",
       year: 2025,
       context: "Scheduling data",
@@ -473,6 +512,9 @@ window.PORTFOLIO_CONFIG = {
     },
     {
       id: "service-scheduling",
+      walkVideo: "service-scheduling-walkthrough.mp4",
+      walkPoster: "service-scheduling-walkthrough-poster.png",
+      walkBasis: "Illustrated walkthrough of the workflow; the code behind it passes its own local tests.",
       title: "Ontario Service Scheduling System",
       year: 2026,
       context: "Field service",
@@ -507,6 +549,9 @@ window.PORTFOLIO_CONFIG = {
     },
     {
       id: "tank-status",
+      walkVideo: "tank-status-walkthrough.mp4",
+      walkPoster: "tank-status-walkthrough-poster.png",
+      walkBasis: "Illustrated walkthrough of the workflow, not a recording of a live system.",
       title: "Tank Status Communication Web App",
       year: 2026,
       context: "Operations",
@@ -541,6 +586,9 @@ window.PORTFOLIO_CONFIG = {
     },
     {
       id: "invoice-automation",
+      walkVideo: "invoice-automation-walkthrough.mp4",
+      walkPoster: "invoice-automation-walkthrough-poster.png",
+      walkBasis: "Illustrated walkthrough of the workflow, not a recording of a live system.",
       title: "Invoice Automation",
       year: 2025,
       context: "Finance ops",
