@@ -390,13 +390,14 @@
       drag = { x: e.clientX, moved: 0 };
       vel = 0;
       glideTo = null;
-      scroller.classList.add("dragging");
     });
     window.addEventListener("pointermove", (e) => {
       if (!drag) return;
       const dx = e.clientX - drag.x;
       drag.x = e.clientX;
       drag.moved += Math.abs(dx);
+      // Only a real drag switches the cards off; a plain click must still land on the card and open it.
+      if (drag.moved > 6) scroller.classList.add("dragging");
       pos -= dx;
       vel = -dx;
       set();
@@ -406,7 +407,12 @@
       if (!drag) return;
       scroller.classList.remove("dragging");
       // A real drag shouldn't also open the card it ended on.
-      if (drag.moved > 6) scroller.addEventListener("click", (e) => (e.preventDefault(), e.stopPropagation()), { capture: true, once: true });
+      // The blocker clears itself straight after, so it can't swallow a later, real click.
+      if (drag.moved > 6) {
+        const block = (e) => (e.preventDefault(), e.stopPropagation());
+        scroller.addEventListener("click", block, { capture: true, once: true });
+        setTimeout(() => scroller.removeEventListener("click", block, { capture: true }), 0);
+      }
       drag = null;
     });
     scroller.addEventListener("dragstart", (e) => e.preventDefault());
